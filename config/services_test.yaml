@@ -1,0 +1,3 @@
+services:
+    App\Tests\FakeApi:
+        public: true

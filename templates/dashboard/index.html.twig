@@ -5,22 +5,30 @@
 {% block body %}
     <section class="section">
         <div class="container hero">
-            <img class="photo hero__photo" src="{{ asset('images/bardonnex.webp') }}" alt="La douane autoroutière de Bardonnex, avec le Salève au fond" width="1200" height="800">
+            {% if border.photo and border.slug != 'bardonnex' %}
+                <img class="photo hero__photo" src="{{ asset('images/' ~ border.photo) }}" srcset="{{ asset('images/' ~ border.photo|replace({'.webp': '-640.webp'})) }} 640w, {{ asset('images/' ~ border.photo) }} 1200w" sizes="(min-width: 900px) 568px, calc(100vw - 16vw)" alt="Le poste de douane de {{ border.name }}" width="1200" height="800" fetchpriority="high">
+            {% else %}
+                <img class="photo hero__photo" src="{{ asset('images/bardonnex.webp') }}" srcset="{{ asset('images/bardonnex-640.webp') }} 640w, {{ asset('images/bardonnex.webp') }} 1200w" sizes="(min-width: 900px) 568px, calc(100vw - 16vw)" alt="La douane autoroutière de Bardonnex, avec le Salève au fond" width="1200" height="800" fetchpriority="high">
+            {% endif %}
             <div class="hero__text">
                 <p class="icon-text muted small">
                     {{ source('icons/route.svg') }}
                     {{ station }} vers {{ arrival }}{% if leaveAt %}, départ à {{ leaveAt|date('G \\h i') }}{% endif %}
                 </p>
-                {% if advice.best == 'train' %}
-                    <h1>En ce moment, prenez le train.</h1>
+                {% set moment = leaveAt ? 'À ' ~ leaveAt|date('G \\h i') : 'En ce moment' %}
+                {% if advice.best is null %}
+                    <h1>Horaires des trains indisponibles.</h1>
+                    <p class="muted">Impossible de comparer pour l'instant. En voiture, comptez {{ carMinutes }} minutes.</p>
+                {% elseif advice.best == 'train' %}
+                    <h1>{{ moment }}, prenez le train.</h1>
                     {% if advice.gain > 0 %}
-                        <p class="muted">Il vous fera gagner {{ advice.gain }} minute{{ advice.gain > 1 ? 's' }} par rapport à la voiture.</p>
+                        <p class="muted">Il vous fera arriver {{ advice.gain }} minute{{ advice.gain > 1 ? 's' }} plus tôt que la voiture.</p>
                     {% else %}
-                        <p class="muted">Le train et la voiture mettent le même temps.</p>
+                        <p class="muted">Le train et la voiture arrivent en même temps.</p>
                     {% endif %}
                 {% else %}
-                    <h1>En ce moment, prenez la voiture.</h1>
-                    <p class="muted">Elle vous fera gagner {{ advice.gain }} minute{{ advice.gain > 1 ? 's' }} par rapport au train.</p>
+                    <h1>{{ moment }}, prenez la voiture.</h1>
+                    <p class="muted">Elle vous fera arriver {{ advice.gain }} minute{{ advice.gain > 1 ? 's' }} plus tôt que le train.</p>
                 {% endif %}
                 <a href="{{ app.user ? path('account') : path('app_login') }}">Modifier mon trajet</a>
             </div>
@@ -35,7 +43,7 @@
             </div>
             {% if train %}
                 <p class="big-number {{ advice.best == 'train' ? 'big-number--blue' }}">{{ trainMinutes }} min</p>
-                <p class="muted">{{ train.line }} à {{ train.departure|date('G \\h i') }}{% if train.platform %}, voie {{ train.platform }}{% endif %}</p>
+                <p class="muted">{{ train.line }} à {{ train.departure|date('G \\h i') }}{% if train.platform %}, voie {{ train.platform }}{% endif %}, attente comprise</p>
                 <div>
                     {% if train.delay > 0 %}
                         {{ include('partials/_status.html.twig', {status: 'ralenti', text: '+' ~ train.delay ~ ' min'}) }}
@@ -55,13 +63,15 @@
             </div>
             <p class="big-number {{ advice.best == 'car' ? 'big-number--blue' }}">{{ carMinutes }} min</p>
             <p class="muted">Par la douane de {{ border.name }}</p>
-            {% if reading %}
+            {% if reading and reading.fresh %}
                 <div>{{ include('partials/_status.html.twig', {status: reading.status, text: '+' ~ reading.delayMinutes ~ ' min à la douane'}) }}</div>
+            {% else %}
+                <p class="small muted">Sans le retard à la douane&nbsp;: pas de mesure récente.</p>
             {% endif %}
         </article>
     </section>
 
-    <section class="section section--soft" style="margin-top: var(--space)">
+    <section class="section section--soft section--spaced">
         <div class="container grid">
             <h2>Votre trajet en détail</h2>
             <div class="grid grid--3">
@@ -69,7 +79,7 @@
                     {{ source('icons/border.svg') }}
                     <p class="small muted">Votre douane</p>
                     <h3>{{ border.name }}</h3>
-                    {% if reading %}
+                    {% if reading and reading.fresh %}
                         <div>{{ include('partials/_status.html.twig', {status: reading.status, text: '+' ~ reading.delayMinutes ~ ' min'}) }}</div>
                     {% endif %}
                     <a href="{{ path('border_show', {slug: border.slug}) }}">Voir les heures creuses</a>
@@ -79,6 +89,9 @@
                     <p class="small muted">Votre train</p>
                     {% if train %}
                         <h3>{{ train.departure|date('G \\h i') }}, {{ train.line }} vers {{ train.direction }}</h3>
+                        {% for other in others %}
+                            <p class="small muted">Puis {{ other.departure|date('G \\h i') }}, {{ other.line }}{% if other.delay > 0 %} (+{{ other.delay }} min){% endif %}</p>
+                        {% endfor %}
                     {% else %}
                         <h3>Horaires indisponibles</h3>
                     {% endif %}
@@ -89,7 +102,7 @@
                     <p class="small muted">Votre alerte</p>
                     {% if alert %}
                         <h3>{{ alert.border.name }} après {{ alert.thresholdMinutes }} min</h3>
-                        <p class="small muted">De {{ alert.windowStart|date('G \\h') }} à {{ alert.windowEnd|date('G \\h') }}</p>
+                        <p class="small muted">De {{ alert.windowStart|date('G \\h i') }} à {{ alert.windowEnd|date('G \\h i') }}</p>
                         <a href="{{ path('account') }}">Gérer mes alertes</a>
                     {% else %}
                         <h3>Aucune alerte</h3>
@@ -109,7 +122,7 @@
             <p class="icon-text">{{ source('icons/euro.svg') }} 1 € = {{ rate|number_format(4, ',') }} CHF aujourd'hui</p>
         {% endif %}
         {% if reading %}
-            <p class="icon-text">{{ source('icons/clock.svg') }} Douane mise à jour à {{ reading.measuredAt|date('G \\h i') }}</p>
+            {{ include('partials/_measured.html.twig') }}
         {% endif %}
     </div>
 {% endblock %}

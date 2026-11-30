@@ -8,15 +8,19 @@ Site en ligne : https://passe-frontiere.ctdigitalweb.com
 
 ## Fonctionnalités
 
-- Tableau de bord : train ou voiture, avec le temps de trajet de chaque solution
+- Tableau de bord : train ou voiture, en comparant les heures d'arrivée (attente du train comprise)
 - Les 6 douanes du Genevois avec leur retard actuel
 - Fiche de chaque douane avec le retard moyen heure par heure sur les 5 dernières semaines
 - Prochains trains vers Genève-Cornavin depuis 5 gares
 - Compte utilisateur : trajet habituel et alertes par e-mail quand une douane bouchonne
+- Adresse e-mail confirmée par un lien avant tout envoi d'alerte, mot de passe oublié
+- Application installable sur téléphone (manifest et service worker)
 
 ## Comment le retard est calculé
 
 Il n'existe pas de donnée officielle sur l'attente aux douanes. Toutes les 15 minutes, l'application demande à TomTom le temps de passage d'un tronçon d'environ 1 km autour de chaque douane, avec et sans trafic. La différence donne le retard. Les relevés sont gardés pour calculer les heures creuses.
+
+Un relevé de plus de 30 minutes n'est plus utilisé pour le conseil : la page affiche alors l'heure de la dernière mesure.
 
 ## Technologies
 
@@ -109,7 +113,7 @@ En ligne, une tâche planifiée appelle toutes les 15 minutes :
 https://passe-frontiere.ctdigitalweb.com/cron/releve?token=VOTRE_CRON_TOKEN
 ```
 
-Chaque appel enregistre un relevé par douane puis envoie les alertes qui doivent partir.
+Chaque appel enregistre un relevé par douane puis envoie les alertes qui doivent partir. Un deuxième appel moins de 10 minutes après le premier n'enregistre rien.
 
 ## Mise en ligne
 
@@ -145,9 +149,14 @@ php bin/console cache:clear
 
 ## Tests
 
+Les tests fonctionnels utilisent une base MySQL à part (`passe_frontiere_test`). Les appels aux APIs sont simulés (`tests/FakeApi.php`).
+
 ```bash
+php bin/console doctrine:database:create --env=test
 php bin/phpunit
 ```
+
+Ils couvrent les pages, le conseil train/voiture, le relevé, les alertes, la confirmation de l'e-mail, le mot de passe oublié, la limite de tentatives de connexion et les droits sur les alertes.
 
 ## Crédits
 

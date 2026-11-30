@@ -21,14 +21,26 @@ class BorderReadingRepository extends ServiceEntityRepository
 
     public function findLatestForAllBorders(): array
     {
-        return $this->createQueryBuilder('r')
-            ->join('r.border', 'b')
-            ->addSelect('b')
-            ->where('b.active = true')
-            ->andWhere('r.measuredAt = (SELECT MAX(r2.measuredAt) FROM App\Entity\BorderReading r2 WHERE r2.border = r.border)')
-            ->orderBy('r.delaySeconds', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $borders = $this->getEntityManager()->getRepository(Border::class)->findBy(['active' => true]);
+        $readings = [];
+
+        foreach ($borders as $border) {
+            $reading = $this->findLatest($border);
+            if ($reading) {
+                $readings[] = $reading;
+            }
+        }
+
+        usort($readings, fn (BorderReading $a, BorderReading $b) => $a->getDelaySeconds() <=> $b->getDelaySeconds());
+
+        return $readings;
+    }
+
+    public function findLastMeasureDate(): ?\DateTimeImmutable
+    {
+        $last = $this->findOneBy([], ['id' => 'DESC']);
+
+        return $last?->getMeasuredAt();
     }
 
     public function findAverageDelayByHour(Border $border, int $isoDay, int $weeks = 5): array

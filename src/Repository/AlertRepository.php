@@ -19,6 +19,7 @@ class AlertRepository extends ServiceEntityRepository
             ->join('a.user', 'u')
             ->where('a.active = true')
             ->andWhere('u.alertsConsent = true')
+            ->andWhere('u.verified = true')
             ->getQuery()
             ->getResult();
     }

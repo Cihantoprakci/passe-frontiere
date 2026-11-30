@@ -10,30 +10,35 @@
             <span class="muted">{{ border.name }}</span>
         </nav>
 
-        <div class="grid" style="gap: 12px">
+        <div class="stack">
             <h1 class="title-icon">{{ source('icons/border.svg') }} Douane de {{ border.name }}</h1>
             <p class="muted">{{ border.road }}, entre {{ border.frenchSide }} et {{ border.swissSide }}</p>
         </div>
 
         {% if border.photo %}
-            <img class="photo border-photo" src="{{ asset('images/' ~ border.photo) }}" alt="Le poste de douane de {{ border.name }}" width="1200" height="400">
+            <img class="photo border-photo" src="{{ asset('images/' ~ border.photo) }}" srcset="{{ asset('images/' ~ border.photo|replace({'.webp': '-640.webp'})) }} 640w, {{ asset('images/' ~ border.photo) }} 1200w" sizes="(min-width: 1430px) 1200px, 84vw" fetchpriority="high" alt="Le poste de douane de {{ border.name }}" width="1200" height="400">
         {% endif %}
 
         <div class="grid grid--2">
             <div class="box box--soft">
-                <p class="icon-text small"><span>{{ source('icons/car.svg') }}</span> Retard maintenant</p>
+                <p class="icon-text small"><span>{{ source('icons/car.svg') }}</span> {{ reading and not reading.fresh ? 'Dernier retard mesuré' : 'Retard maintenant' }}</p>
                 {% if reading %}
                     <p class="icon-text">
                         <span class="big-number">+{{ reading.delayMinutes }} min</span>
                         {{ include('partials/_status.html.twig', {status: reading.status}) }}
                     </p>
+                    {{ include('partials/_measured.html.twig') }}
                 {% else %}
                     <p>Pas encore de relevé.</p>
                 {% endif %}
             </div>
             <div class="box box--soft">
                 <p class="icon-text small"><span>{{ source('icons/clock.svg') }}</span> Meilleure heure le matin</p>
-                <p class="big-number big-number--blue">Vers {{ bestHour }} h</p>
+                {% if bestHour is null %}
+                    <p>Pas encore assez de relevés.</p>
+                {% else %}
+                    <p class="big-number big-number--blue">Vers {{ bestHour }} h</p>
+                {% endif %}
             </div>
         </div>
 
@@ -50,16 +55,16 @@
             {% else %}
                 <p>
                     {% if busyRanges is empty %}
-                        Le {{ days[day] }}, le retard reste sous 10 minutes toute la journée.
+                        Le {{ days[day] }}, le retard reste sous {{ busyMinutes }} minutes toute la journée.
                     {% else %}
                         Le {{ days[day] }}, évitez
-                        {% for range in busyRanges %}{{ range[0] }} h à {{ range[1] }} h{{ not loop.last ? ' et ' }}{% endfor %}&nbsp;: le retard dépasse 10 minutes.
+                        {% for range in busyRanges %}{{ range[0] }} h à {{ range[1] }} h{{ not loop.last ? ' et ' }}{% endfor %}&nbsp;: le retard atteint {{ busyMinutes }} minutes ou plus.
                     {% endif %}
                 </p>
-                <div style="height: 260px">
+                <div class="chart">
                     {{ render_chart(chart, {'role': 'img', 'aria-label': 'Retard moyen par heure le ' ~ days[day]}) }}
                 </div>
-                <p class="small muted">Moyenne des 5 dernières semaines. Barres foncées&nbsp;: plus de 10 minutes.</p>
+                <p class="small muted">Moyenne des 5 dernières semaines. Barres foncées&nbsp;: {{ busyMinutes }} minutes ou plus.</p>
             {% endif %}
         </section>
 

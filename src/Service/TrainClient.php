@@ -12,17 +12,34 @@ class TrainClient
 
     public const ARRIVAL = 'Genève-Cornavin';
 
+    private const API_LIMIT = 8;
+
     public function __construct(
         private HttpClientInterface $httpClient,
         private CacheInterface $cache,
     ) {
     }
 
-    public function getNextTrains(string $station, int $limit = 6): array
+    public function getNextTrains(string $station, int $limit = 6, ?\DateTimeImmutable $from = null): array
     {
-        $key = 'trains_' . md5($station);
+        $from ??= new \DateTimeImmutable();
+        $trains = [];
 
-        return $this->cache->get($key, function (ItemInterface $item) use ($station, $limit) {
+        foreach ($this->getTrains($station, $from) as $train) {
+            if ($train['departure']->modify('+' . $train['delay'] . ' minutes') >= $from) {
+                $trains[] = $train;
+            }
+        }
+
+        return array_slice($trains, 0, $limit);
+    }
+
+    private function getTrains(string $station, \DateTimeImmutable $from): array
+    {
+        $slot = $from > new \DateTimeImmutable() ? $from->format('H:i') : 'now';
+        $key = 'trains_' . md5($station . $slot);
+
+        return $this->cache->get($key, function (ItemInterface $item) use ($station, $from) {
             $item->expiresAfter(60);
 
             try {
@@ -30,41 +47,48 @@ class TrainClient
                     'query' => [
                         'from' => $station,
                         'to' => self::ARRIVAL,
-                        'limit' => $limit,
+                        'date' => $from->format('Y-m-d'),
+                        'time' => $from->format('H:i'),
+                        'limit' => self::API_LIMIT,
                     ],
                 ]);
-                $data = $response->toArray();
+
+                return $this->readConnections($response->toArray());
             } catch (\Exception $e) {
                 $item->expiresAfter(10);
 
                 return [];
             }
+        });
+    }
 
-            $trains = [];
-            foreach ($data['connections'] ?? [] as $connection) {
-                $section = $connection['sections'][0] ?? null;
-                if (!$section || empty($section['journey'])) {
-                    continue;
-                }
+    private function readConnections(array $data): array
+    {
+        $trains = [];
 
-                $line = $section['journey']['number'];
-                if (!str_starts_with($line, 'L')) {
-                    $line = $section['journey']['category'] . ' ' . $line;
-                }
-
-                $trains[] = [
-                    'departure' => new \DateTimeImmutable($connection['from']['departure']),
-                    'arrival' => new \DateTimeImmutable($connection['to']['arrival']),
-                    'line' => $line,
-                    'direction' => $section['journey']['to'],
-                    'platform' => $connection['from']['platform'],
-                    'delay' => (int) ($connection['from']['delay'] ?? 0),
-                    'minutes' => $this->durationInMinutes($connection['duration']),
-                ];
+        foreach ($data['connections'] ?? [] as $connection) {
+            $section = $connection['sections'][0] ?? null;
+            if (!$section || empty($section['journey'])) {
+                continue;
             }
 
-            return $trains;
-        });
+            $line = (string) $section['journey']['number'];
+            if (!str_starts_with($line, 'L')) {
+                $line = $section['journey']['category'] . ' ' . $line;
+            }
+
+            $trains[] = [
+                'departure' => new \DateTimeImmutable($connection['from']['departure']),
+                'arrival' => new \DateTimeImmutable($connection['to']['arrival']),
+                'line' => $line,
+                'direction' => $section['journey']['to'],
+                'platform' => $connection['from']['platform'],
+                'delay' => (int) ($connection['from']['delay'] ?? 0),
+                'minutes' => $this->durationInMinutes($connection['duration']),
+            ];
+        }
+
+        return $trains;
     }
 
     private function durationInMinutes(string $duration): int

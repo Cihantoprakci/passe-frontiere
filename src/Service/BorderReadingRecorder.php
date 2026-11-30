@@ -3,13 +3,17 @@
 namespace App\Service;
 
 use App\Entity\BorderReading;
+use App\Repository\BorderReadingRepository;
 use App\Repository\BorderRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class BorderReadingRecorder
 {
+    private const MIN_INTERVAL = '-10 minutes';
+
     public function __construct(
         private BorderRepository $borderRepository,
+        private BorderReadingRepository $readingRepository,
         private TomTomClient $tomTomClient,
         private EntityManagerInterface $entityManager,
     ) {
@@ -19,6 +23,11 @@ class BorderReadingRecorder
     {
         $count = 0;
         $now = new \DateTimeImmutable();
+
+        $last = $this->readingRepository->findLastMeasureDate();
+        if ($last && $last > $now->modify(self::MIN_INTERVAL)) {
+            return 0;
+        }
 
         foreach ($this->borderRepository->findActive() as $border) {
             usleep(300000);

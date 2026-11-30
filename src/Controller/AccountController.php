@@ -7,11 +7,13 @@ use App\Entity\Commute;
 use App\Entity\User;
 use App\Form\AlertType;
 use App\Form\CommuteType;
+use App\Service\AccountMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/mon-compte')]
@@ -107,6 +109,24 @@ class AccountController extends AbstractController
         $entityManager->flush();
 
         $this->addFlash('success', $user->hasAlertsConsent() ? 'Vous recevrez les alertes par e-mail.' : 'Vous ne recevrez plus d\'e-mails.');
+
+        return $this->redirectToRoute('account');
+    }
+
+    #[Route('/renvoyer-confirmation', name: 'account_resend', methods: ['POST'])]
+    public function resendConfirmation(Request $request, AccountMailer $accountMailer, RateLimiterFactoryInterface $accountEmailLimiter): Response
+    {
+        if (!$this->isCsrfTokenValid('resend', $request->getPayload()->getString('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if (!$accountEmailLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+            $this->addFlash('error', 'Trop de demandes. Réessayez dans une heure.');
+        } elseif ($accountMailer->sendConfirmation($this->getCurrentUser())) {
+            $this->addFlash('success', 'L\'e-mail de confirmation est renvoyé.');
+        } else {
+            $this->addFlash('error', 'L\'e-mail n\'est pas parti. Réessayez plus tard.');
+        }
 
         return $this->redirectToRoute('account');
     }

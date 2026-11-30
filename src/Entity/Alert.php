@@ -25,7 +25,7 @@ class Alert
 
     #[ORM\Column]
     #[Assert\Range(min: 1, max: 120, notInRangeMessage: 'Le seuil doit être entre {{ min }} et {{ max }} minutes.')]
-    private int $thresholdMinutes = 15;
+    private int $thresholdMinutes = 10;
 
     #[ORM\Column(type: 'time_immutable')]
     private ?\DateTimeImmutable $windowStart = null;

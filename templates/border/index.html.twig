@@ -4,10 +4,10 @@
 
 {% block body %}
     <div class="container page">
-        <div class="grid" style="gap: 12px">
+        <div class="stack">
             <h1 class="title-icon">{{ source('icons/border.svg') }} Les douanes du Genevois</h1>
-            {% if fastest %}
-                <p class="icon-text muted">{{ source('icons/clock.svg') }} Retard estimé en ce moment, mis à jour à {{ fastest.measuredAt|date('G \\h i') }}</p>
+            {% if latest %}
+                {{ include('partials/_measured.html.twig', {reading: latest}) }}
             {% endif %}
         </div>
 
@@ -18,12 +18,13 @@
         <ul class="grid grid--3">
             {% for reading in readings %}
                 <li class="box">
-                    <h2 style="font-size: 20px">{{ reading.border.name }}</h2>
+                    <h2 class="small-title">{{ reading.border.name }}</h2>
                     <p class="small muted">{{ reading.border.frenchSide }}</p>
                     <p class="icon-text">
                         <span class="medium-number">+{{ reading.delayMinutes }} min</span>
                         {{ include('partials/_status.html.twig', {status: reading.status}) }}
                     </p>
+                    {% if not reading.fresh %}{{ include('partials/_measured.html.twig') }}{% endif %}
                     <a href="{{ path('border_show', {slug: reading.border.slug}) }}">Voir les heures creuses<span class="visually-hidden"> de {{ reading.border.name }}</span></a>
                 </li>
             {% else %}

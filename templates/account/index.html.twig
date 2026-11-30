@@ -9,6 +9,19 @@
             <p class="muted">Connecté avec {{ user.email }}. <a href="{{ path('app_logout') }}">Se déconnecter</a></p>
         </div>
 
+        {% if not user.verified %}
+            <section class="tip tip--warning">
+                {{ source('icons/bell.svg') }}
+                <div class="stack">
+                    <p><strong>Confirmez votre adresse e-mail</strong><br>Ouvrez le lien reçu par e-mail. Sans cela, aucune alerte ne part.</p>
+                    <form method="post" action="{{ path('account_resend') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('resend') }}">
+                        <button class="button button--link" type="submit">Renvoyer l'e-mail</button>
+                    </form>
+                </div>
+            </section>
+        {% endif %}
+
         <section class="box">
             <h2 class="title-icon">{{ source('icons/route.svg') }} Mon trajet</h2>
             {{ form_start(commuteForm, {attr: {class: 'form narrow', novalidate: 'novalidate'}}) }}

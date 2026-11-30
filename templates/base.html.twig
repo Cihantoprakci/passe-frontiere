@@ -5,6 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Passe-Frontière{% endblock %}</title>
         <meta name="description" content="{% block description %}Train ou voiture pour aller à Genève ? Le retard aux douanes du Genevois et les prochains Léman Express, en un coup d'œil.{% endblock %}">
+        <meta name="theme-color" content="#1a5dc8">
+        <link rel="icon" href="/favicon.ico" sizes="32x32">
+        <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.webmanifest">
         {% block javascripts %}
             {{ importmap('app') }}
         {% endblock %}

@@ -10,7 +10,13 @@
         </div>
 
         {% if error %}
-            <p class="flash flash--error">Adresse e-mail ou mot de passe incorrect.</p>
+            <p class="flash flash--error" role="alert">
+                {% if error.messageKey starts with 'Too many' %}
+                    Trop d'essais. Réessayez dans 15 minutes.
+                {% else %}
+                    Adresse e-mail ou mot de passe incorrect.
+                {% endif %}
+            </p>
         {% endif %}
 
         <form class="form" method="post" action="{{ path('app_login') }}">
@@ -32,6 +38,7 @@
             </div>
         </form>
 
+        <p><a href="{{ path('app_forgot_password') }}">Mot de passe oublié&nbsp;?</a></p>
         <p>Pas encore de compte&nbsp;? <a href="{{ path('app_register') }}">Créer un compte</a></p>
     </div>
 {% endblock %}

@@ -9,6 +9,8 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(columns: ['border_id', 'measured_at'])]
 class BorderReading
 {
+    public const FRESH_MINUTES = 30;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -98,6 +100,13 @@ class BorderReading
     public function getDelayMinutes(): int
     {
         return (int) round($this->delaySeconds / 60);
+    }
+
+    public function isFresh(?\DateTimeImmutable $now = null): bool
+    {
+        $now ??= new \DateTimeImmutable();
+
+        return $this->measuredAt >= $now->modify('-' . self::FRESH_MINUTES . ' minutes');
     }
 
     public function getStatus(): string

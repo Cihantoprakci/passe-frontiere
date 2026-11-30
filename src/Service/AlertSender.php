@@ -6,7 +6,9 @@ use App\Entity\Alert;
 use App\Repository\AlertRepository;
 use App\Repository\BorderReadingRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 
 class AlertSender
@@ -16,6 +18,7 @@ class AlertSender
         private BorderReadingRepository $readingRepository,
         private MailerInterface $mailer,
         private EntityManagerInterface $entityManager,
+        private LoggerInterface $logger,
         private string $mailerFrom,
     ) {
     }
@@ -31,7 +34,7 @@ class AlertSender
             }
 
             $reading = $this->readingRepository->findLatest($alert->getBorder());
-            if (!$reading || $reading->getDelayMinutes() < $alert->getThresholdMinutes()) {
+            if (!$reading || !$reading->isFresh($now) || $reading->getDelayMinutes() < $alert->getThresholdMinutes()) {
                 continue;
             }
 
@@ -42,7 +45,13 @@ class AlertSender
                 ->htmlTemplate('emails/alert.html.twig')
                 ->context(['alert' => $alert, 'reading' => $reading]);
 
-            $this->mailer->send($email);
+            try {
+                $this->mailer->send($email);
+            } catch (TransportExceptionInterface $e) {
+                $this->logger->error('Alerte non envoyée : ' . $e->getMessage());
+                continue;
+            }
+
             $alert->setLastSentAt($now);
             $sent++;
         }

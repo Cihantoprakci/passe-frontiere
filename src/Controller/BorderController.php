@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Border;
+use App\Entity\BorderReading;
 use App\Repository\BorderReadingRepository;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,7 +21,7 @@ class BorderController extends AbstractController
 
     private const LAST_HOUR = 21;
 
-    private const BUSY_MINUTES = 10;
+    private const BUSY_MINUTES = 5;
 
     #[Route('/douanes', name: 'border_index')]
     public function index(BorderReadingRepository $readingRepository): Response
@@ -29,7 +30,8 @@ class BorderController extends AbstractController
 
         return $this->render('border/index.html.twig', [
             'readings' => $readings,
-            'fastest' => $readings[0] ?? null,
+            'fastest' => $this->getFastest($readings),
+            'latest' => $this->getLatest($readings),
         ]);
     }
 
@@ -48,7 +50,7 @@ class BorderController extends AbstractController
         $averages = $readingRepository->findAverageDelayByHour($border, $day);
         $hours = [];
         for ($hour = self::FIRST_HOUR; $hour <= self::LAST_HOUR; $hour++) {
-            $hours[$hour] = $averages[$hour] ?? 0;
+            $hours[$hour] = $averages[$hour] ?? null;
         }
 
         return $this->render('border/show.html.twig', [
@@ -57,10 +59,35 @@ class BorderController extends AbstractController
             'day' => $day,
             'days' => self::DAYS,
             'hasData' => count($averages) > 0,
+            'busyMinutes' => self::BUSY_MINUTES,
             'busyRanges' => $this->getBusyRanges($hours),
             'bestHour' => $this->getBestMorningHour($hours),
             'chart' => $this->createChart($chartBuilder, $hours),
         ]);
+    }
+
+    private function getFastest(array $readings): ?BorderReading
+    {
+        foreach ($readings as $reading) {
+            if ($reading->isFresh()) {
+                return $reading;
+            }
+        }
+
+        return null;
+    }
+
+    private function getLatest(array $readings): ?BorderReading
+    {
+        $latest = null;
+
+        foreach ($readings as $reading) {
+            if (!$latest || $reading->getMeasuredAt() > $latest->getMeasuredAt()) {
+                $latest = $reading;
+            }
+        }
+
+        return $latest;
     }
 
     private function getBusyRanges(array $hours): array
@@ -86,12 +113,16 @@ class BorderController extends AbstractController
         return $ranges;
     }
 
-    private function getBestMorningHour(array $hours): int
+    private function getBestMorningHour(array $hours): ?int
     {
-        $best = self::FIRST_HOUR;
+        $best = null;
 
         for ($hour = self::FIRST_HOUR; $hour <= 9; $hour++) {
-            if ($hours[$hour] < $hours[$best]) {
+            if ($hours[$hour] === null) {
+                continue;
+            }
+
+            if ($best === null || $hours[$hour] < $hours[$best]) {
                 $best = $hour;
             }
         }

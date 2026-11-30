@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Alert;
 use App\Entity\User;
 use App\Repository\BorderReadingRepository;
 use App\Repository\BorderRepository;
@@ -31,23 +32,32 @@ class DashboardController extends AbstractController
         $border = $commute?->getBorder() ?? $borderRepository->findOneBy(['slug' => 'moillesulaz']);
         $reading = $border ? $readingRepository->findLatest($border) : null;
 
-        $trains = $trainClient->getNextTrains($station, 4);
+        $now = new \DateTimeImmutable();
+        $departure = $tripAdvisor->getDepartureTime($commute?->getLeaveAt(), $now);
+
+        $trains = $trainClient->getNextTrains($station, 3, $departure);
         $train = $trains[0] ?? null;
 
-        $carMinutes = $tripAdvisor->getCarMinutes($station, $reading);
-        $trainMinutes = $tripAdvisor->getTrainMinutes($train);
+        $carMinutes = $tripAdvisor->getCarMinutes($station, $reading, $now);
+        $trainMinutes = $tripAdvisor->getTrainMinutes($train, $departure);
+
+        $alert = null;
+        if ($user instanceof User) {
+            $alert = $user->getAlerts()->findFirst(fn (int $key, Alert $item) => $item->isActive());
+        }
 
         return $this->render('dashboard/index.html.twig', [
             'station' => $station,
             'arrival' => TrainClient::ARRIVAL,
-            'leaveAt' => $commute?->getLeaveAt(),
+            'leaveAt' => $departure > $now ? $departure : null,
             'border' => $border,
             'reading' => $reading,
             'train' => $train,
+            'others' => array_slice($trains, 1),
             'carMinutes' => $carMinutes,
             'trainMinutes' => $trainMinutes,
             'advice' => $tripAdvisor->compare($carMinutes, $trainMinutes),
-            'alert' => $user instanceof User ? $user->getAlerts()->first() : null,
+            'alert' => $alert,
             'weather' => $weatherClient->getCurrent(),
             'rate' => $exchangeRateClient->getEuroToFranc(),
         ]);

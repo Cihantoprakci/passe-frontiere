@@ -1,0 +1,5 @@
+{% if reading.fresh %}
+    <p class="icon-text small muted">{{ source('icons/clock.svg') }} Retard estimé, mis à jour à {{ reading.measuredAt|date('G \\h i') }}</p>
+{% else %}
+    <p class="icon-text small">{{ source('icons/clock.svg') }} <strong>Donnée ancienne&nbsp;: dernière mesure le {{ reading.measuredAt|date('d/m') }} à {{ reading.measuredAt|date('G \\h i') }}</strong></p>
+{% endif %}

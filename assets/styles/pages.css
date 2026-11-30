@@ -49,6 +49,10 @@
   gap: 20px;
 }
 
+.chart {
+  height: 260px;
+}
+
 .chart-box canvas {
   max-height: 260px;
 }

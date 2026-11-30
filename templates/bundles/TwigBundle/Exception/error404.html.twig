@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable | Passe-Frontière{% endblock %}
+
+{% block body %}
+    <div class="container page">
+        <div class="stack">
+            <h1>Cette page n'existe pas.</h1>
+            <p class="muted">Le lien est peut-être ancien ou mal recopié.</p>
+        </div>
+        <p><a class="button" href="{{ path('dashboard') }}">Retour au tableau de bord</a></p>
+    </div>
+{% endblock %}
