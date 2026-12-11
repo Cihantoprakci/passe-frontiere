@@ -7,7 +7,7 @@
 <body style="margin: 0; padding: 24px; background: #f2f6fb; font-family: Arial, sans-serif; font-size: 16px; color: #1b2430;">
     <div style="max-width: 520px; margin: 0 auto; padding: 32px; background: #ffffff; border-radius: 12px;">
         <p style="margin: 0 0 24px; font-size: 20px; font-weight: bold;">Passe-<span style="color: #1a5dc8;">Frontière</span></p>
-        <h1 style="margin: 0 0 16px; font-size: 24px;">Douane de {{ alert.border.name }}&nbsp;: {{ reading.delayMinutes }} min de retard</h1>
+        <h1 style="margin: 0 0 16px; font-size: 24px;">Douane de {{ alert.border.name }}, {{ reading.directionLabel }}&nbsp;: {{ reading.delayMinutes }} min de retard</h1>
         <p style="margin: 0 0 16px;">Le retard dépasse votre seuil de {{ alert.thresholdMinutes }} minutes. Mesure prise à {{ reading.measuredAt|date('G \\h i') }}.</p>
         <p style="margin: 0 0 24px;">Pensez au Léman Express ou à un autre passage.</p>
         <p style="margin: 0 0 32px;">

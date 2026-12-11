@@ -15,6 +15,12 @@
             <p class="muted">{{ border.road }}, entre {{ border.frenchSide }} et {{ border.swissSide }}</p>
         </div>
 
+        <nav class="days" aria-label="Choisir le sens">
+            {% for key, label in directions %}
+                <a href="{{ path('border_show', {slug: border.slug, sens: key, jour: day}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label|slice(0, 1)|upper ~ label|slice(1) }}</a>
+            {% endfor %}
+        </nav>
+
         {% if border.photo %}
             <img class="photo border-photo" src="{{ asset('images/' ~ border.photo) }}" srcset="{{ asset('images/' ~ border.photo|replace({'.webp': '-640.webp'})) }} 640w, {{ asset('images/' ~ border.photo) }} 1200w" sizes="(min-width: 1430px) 1200px, 84vw" fetchpriority="high" alt="Le poste de douane de {{ border.name }}" width="1200" height="400">
         {% endif %}
@@ -29,11 +35,11 @@
                     </p>
                     {{ include('partials/_measured.html.twig') }}
                 {% else %}
-                    <p>Pas encore de relevé.</p>
+                    <p>Pas encore de relevé {{ directions[direction] }}.</p>
                 {% endif %}
             </div>
             <div class="box box--soft">
-                <p class="icon-text small"><span>{{ source('icons/clock.svg') }}</span> Meilleure heure le matin</p>
+                <p class="icon-text small"><span>{{ source('icons/clock.svg') }}</span> Meilleure heure {{ bestMoment }}</p>
                 {% if bestHour is null %}
                     <p>Pas encore assez de relevés.</p>
                 {% else %}
@@ -43,10 +49,10 @@
         </div>
 
         <section class="box chart-box">
-            <h2>À quelle heure passer&nbsp;?</h2>
+            <h2>À quelle heure passer {{ directions[direction] }}&nbsp;?</h2>
             <nav class="days" aria-label="Choisir le jour">
                 {% for number, name in days %}
-                    <a href="{{ path('border_show', {slug: border.slug, jour: number}) }}" {% if number == day %}aria-current="true"{% endif %}>{{ name|capitalize }}</a>
+                    <a href="{{ path('border_show', {slug: border.slug, sens: direction, jour: number}) }}" {% if number == day %}aria-current="true"{% endif %}>{{ name|capitalize }}</a>
                 {% endfor %}
             </nav>
 
@@ -62,9 +68,12 @@
                     {% endif %}
                 </p>
                 <div class="chart">
-                    {{ render_chart(chart, {'role': 'img', 'aria-label': 'Retard moyen par heure le ' ~ days[day]}) }}
+                    {{ render_chart(chart, {'role': 'img', 'aria-label': 'Retard moyen par heure le ' ~ days[day] ~ ', ' ~ directions[direction]}) }}
                 </div>
                 <p class="small muted">Moyenne des 5 dernières semaines. Barres foncées&nbsp;: {{ busyMinutes }} minutes ou plus.</p>
+            {% endif %}
+            {% if border.route %}
+                <p class="small muted">Trajet mesuré&nbsp;: de {{ direction == 'geneve' ? border.frenchPointName ~ ' à ' ~ border.swissPointName : border.swissPointName ~ ' à ' ~ border.frenchPointName }}, par la douane.</p>
             {% endif %}
         </section>
 

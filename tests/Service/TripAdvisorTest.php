@@ -32,7 +32,7 @@ class TripAdvisorTest extends TestCase
 
     public function testCarMinutesIgnoresOldReading(): void
     {
-        $reading = $this->createReading('06:29');
+        $reading = $this->createReading('05:44');
 
         $this->assertSame(22, $this->advisor->getCarMinutes('Annemasse', $reading, $this->now));
     }

@@ -42,6 +42,25 @@ class Border
     #[ORM\Column]
     private ?float $endLng = null;
 
+    // Le trajet mesuré : d'une commune française à une commune suisse, en passant par la douane.
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $frenchPointName = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $frenchPointLat = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $frenchPointLng = null;
+
+    #[ORM\Column(length: 100, nullable: true)]
+    private ?string $swissPointName = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $swissPointLat = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $swissPointLng = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $photo = null;
 
@@ -167,6 +186,71 @@ class Border
         $this->endLng = $endLng;
 
         return $this;
+    }
+
+    public function getFrenchPointName(): ?string
+    {
+        return $this->frenchPointName;
+    }
+
+    public function getFrenchPointLat(): ?float
+    {
+        return $this->frenchPointLat;
+    }
+
+    public function getFrenchPointLng(): ?float
+    {
+        return $this->frenchPointLng;
+    }
+
+    public function setFrenchPoint(?string $name, ?float $lat, ?float $lng): static
+    {
+        $this->frenchPointName = $name;
+        $this->frenchPointLat = $lat;
+        $this->frenchPointLng = $lng;
+
+        return $this;
+    }
+
+    public function getSwissPointName(): ?string
+    {
+        return $this->swissPointName;
+    }
+
+    public function getSwissPointLat(): ?float
+    {
+        return $this->swissPointLat;
+    }
+
+    public function getSwissPointLng(): ?float
+    {
+        return $this->swissPointLng;
+    }
+
+    public function setSwissPoint(?string $name, ?float $lat, ?float $lng): static
+    {
+        $this->swissPointName = $name;
+        $this->swissPointLat = $lat;
+        $this->swissPointLng = $lng;
+
+        return $this;
+    }
+
+    public function hasRoute(): bool
+    {
+        return $this->frenchPointLat !== null && $this->frenchPointLng !== null
+            && $this->swissPointLat !== null && $this->swissPointLng !== null;
+    }
+
+    // La douane est au milieu du court tronçon qui la traverse.
+    public function getCustomsLat(): float
+    {
+        return ($this->startLat + $this->endLat) / 2;
+    }
+
+    public function getCustomsLng(): float
+    {
+        return ($this->startLng + $this->endLng) / 2;
     }
 
     public function getPhoto(): ?string

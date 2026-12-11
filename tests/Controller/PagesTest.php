@@ -32,6 +32,9 @@ class PagesTest extends AppTestCase
             ['/douanes'],
             ['/douanes/moillesulaz'],
             ['/douanes/moillesulaz?jour=9'],
+            ['/douanes/moillesulaz?sens=france'],
+            ['/douanes?sens=france'],
+            ['/douanes?sens=inconnu'],
             ['/trains'],
             ['/trains?gare=Lyon'],
             ['/methode'],
@@ -77,10 +80,36 @@ class PagesTest extends AppTestCase
         $this->createReading(9);
         $this->createReading(2, 'now', $perly);
 
-        $crawler = $this->client->request('GET', '/douanes');
+        $crawler = $this->client->request('GET', '/douanes?sens=geneve');
 
         $this->assertSame(['Perly', 'Moillesulaz'], $crawler->filter('li.box h2')->each(fn ($node) => $node->text()));
         $this->assertSelectorTextContains('.tip', 'Perly, +2 min');
+    }
+
+    public function testBordersShowTheChosenDirection(): void
+    {
+        $this->createReading(4);
+        $this->createReading(17, 'now', null, BorderReading::TO_FRANCE);
+
+        $this->client->request('GET', '/douanes?sens=france');
+
+        $this->assertSelectorTextContains('.tip', 'La plus rapide vers la France');
+        $this->assertSelectorTextContains('.tip', 'Moillesulaz, +17 min');
+        $this->assertSelectorTextContains('li.box .medium-number', '+17 min');
+        $this->assertSelectorTextContains('li.box p.muted:last-of-type', 'Vers Genève');
+        $this->assertSelectorTextContains('li.box p.muted:last-of-type', '+4 min');
+    }
+
+    public function testOldReadingsWithoutDirectionAreIgnored(): void
+    {
+        $this->createReading(25, 'now', null, null);
+
+        $this->client->request('GET', '/douanes?sens=geneve');
+        $this->assertSelectorTextNotContains('main', '+25 min');
+        $this->assertSelectorTextContains('li.box', 'Pas encore de relevé vers Genève');
+
+        $this->client->request('GET', '/');
+        $this->assertSelectorTextNotContains('main', '+25 min');
     }
 
     public function testCronNeedsToken(): void
@@ -101,5 +130,6 @@ class PagesTest extends AppTestCase
         $this->client->request('GET', '/cron/releve?token=jeton-de-test');
         $this->assertSame(0, json_decode($this->client->getResponse()->getContent(), true)['readings']);
         $this->assertSame(1, $this->entityManager->getRepository(BorderReading::class)->count());
+        $this->assertSame(BorderReading::TO_GENEVA, $this->entityManager->getRepository(BorderReading::class)->findOneBy([])->getDirection());
     }
 }

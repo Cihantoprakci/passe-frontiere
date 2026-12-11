@@ -15,6 +15,7 @@ class BorderReadingRecorder
         private BorderRepository $borderRepository,
         private BorderReadingRepository $readingRepository,
         private TomTomClient $tomTomClient,
+        private MeasureSchedule $schedule,
         private EntityManagerInterface $entityManager,
     ) {
     }
@@ -29,22 +30,30 @@ class BorderReadingRecorder
             return 0;
         }
 
+        $directions = $this->schedule->getDirectionsDue($now);
+        if (!$directions) {
+            return 0;
+        }
+
         foreach ($this->borderRepository->findActive() as $border) {
-            usleep(300000);
-            $times = $this->tomTomClient->getTravelTimes($border);
-            if (!$times) {
-                continue;
+            foreach ($directions as $direction) {
+                usleep(300000);
+                $times = $this->tomTomClient->getTravelTimes($border, $direction);
+                if (!$times) {
+                    continue;
+                }
+
+                $reading = new BorderReading();
+                $reading->setBorder($border);
+                $reading->setDirection($direction);
+                $reading->setMeasuredAt($now);
+                $reading->setTravelSeconds($times['travel']);
+                $reading->setFreeFlowSeconds($times['freeFlow']);
+                $reading->setDelaySeconds(max(0, $times['travel'] - $times['freeFlow']));
+
+                $this->entityManager->persist($reading);
+                $count++;
             }
-
-            $reading = new BorderReading();
-            $reading->setBorder($border);
-            $reading->setMeasuredAt($now);
-            $reading->setTravelSeconds($times['travel']);
-            $reading->setFreeFlowSeconds($times['freeFlow']);
-            $reading->setDelaySeconds(max(0, $times['travel'] - $times['freeFlow']));
-
-            $this->entityManager->persist($reading);
-            $count++;
         }
 
         $this->entityManager->flush();

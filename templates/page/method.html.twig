@@ -6,44 +6,44 @@
     <div class="container page">
         <div class="stack">
             <h1 class="title-icon">{{ source('icons/clock.svg') }} Comment on calcule le retard</h1>
-            <p class="muted">Aucune donnée officielle n'existe&nbsp;: on le mesure nous-mêmes, toutes les 15 minutes.</p>
+            <p class="muted">Aucune donnée officielle n'existe&nbsp;: on le mesure nous-mêmes, dans les 2 sens.</p>
         </div>
 
         <figure class="schema">
             <div class="schema__road" aria-hidden="true">
-                <span class="schema__point"><span class="schema__dot"></span>France</span>
+                <span class="schema__point"><span class="schema__dot"></span>Annemasse</span>
                 <hr>
-                <span class="schema__point">{{ source('icons/border.svg') }}Douane</span>
+                <span class="schema__point">{{ source('icons/border.svg') }}Moillesulaz</span>
                 <hr>
-                <span class="schema__point"><span class="schema__dot"></span>Suisse</span>
+                <span class="schema__point"><span class="schema__dot"></span>Chêne-Bougeries</span>
             </div>
             <div class="grid grid--3">
                 <div class="box">
                     <p class="small muted">Temps avec le trafic</p>
-                    <p class="medium-number">9 min</p>
+                    <p class="medium-number">20 min</p>
                 </div>
                 <div class="box">
                     <p class="small muted">Temps sans trafic</p>
-                    <p class="medium-number">2 min</p>
+                    <p class="medium-number">13 min</p>
                 </div>
                 <div class="box">
                     <p class="small muted">Retard estimé</p>
                     <p class="medium-number big-number--blue">7 min</p>
                 </div>
             </div>
-            <figcaption class="visually-hidden">Exemple&nbsp;: 9 minutes avec le trafic moins 2 minutes sans trafic donnent 7 minutes de retard.</figcaption>
+            <figcaption class="visually-hidden">Exemple&nbsp;: d'Annemasse à Chêne-Bougeries par la douane de Moillesulaz, 20 minutes avec le trafic moins 13 minutes sans trafic donnent 7 minutes de retard.</figcaption>
         </figure>
 
         <ol class="grid grid--3">
             <li class="stack">
                 {{ source('icons/border.svg') }}
-                <h2 class="small-title">1. Un tronçon par douane</h2>
-                <p class="muted">Environ 1 km, d'un point en France à un point en Suisse.</p>
+                <h2 class="small-title">1. Un vrai trajet par douane</h2>
+                <p class="muted">De 5 à 13 km, d'une commune française à une commune suisse, en passant obligatoirement par la douane. Toute la file est comptée, même quand elle remonte loin.</p>
             </li>
             <li class="stack">
                 {{ source('icons/clock.svg') }}
-                <h2 class="small-title">2. Une mesure toutes les 15 minutes</h2>
-                <p class="muted">Le service de trafic TomTom donne le temps actuel et le temps sans bouchon.</p>
+                <h2 class="small-title">2. Dans les 2 sens, aux bonnes heures</h2>
+                <p class="muted">Toutes les 15 minutes aux heures de pointe (6 h à 10 h vers Genève, 15 h 30 à 19 h 30 vers la France), une fois par heure le reste de la journée, rien entre 22 h et 6 h. Le service de trafic TomTom donne le temps actuel et le temps sans bouchon.</p>
             </li>
             <li class="stack">
                 {{ source('icons/car.svg') }}
@@ -56,13 +56,13 @@
             <h2>Comment on compare le train et la voiture</h2>
             <p>On compare les heures d'arrivée. Pour le train, on compte l'attente avant le départ, le trajet et le retard annoncé.</p>
             <p>Pour la voiture, on part d'un temps moyen fixe pour chaque gare, puis on ajoute le retard mesuré à la douane. Ce temps ne tient pas compte des bouchons sur le reste de la route.</p>
-            <p>Le trajet à pied jusqu'à la gare et le temps pour se garer ne sont pas comptés. La mesure se fait dans le sens France vers Suisse.</p>
-            <p>Un relevé de plus de 30 minutes n'est plus utilisé dans le calcul.</p>
+            <p>Le trajet à pied jusqu'à la gare et le temps pour se garer ne sont pas comptés. Le tableau de bord utilise le sens vers Genève.</p>
+            <p>Un relevé de plus de 75 minutes n'est plus utilisé dans le calcul.</p>
         </section>
 
         <div class="tip tip--warning">
             {{ source('icons/bell.svg') }}
-            <p><strong>Ce que la mesure ne voit pas</strong><br>Un contrôle surprise ou un accident très récent peut ralentir le passage avant que le trafic ne le montre. Le chiffre reste une estimation.</p>
+            <p><strong>Ce que la mesure ne voit pas</strong><br>Un contrôle surprise ou un accident très récent peut ralentir le passage avant que le trafic ne le montre. Le retard compte aussi les ralentissements dans les communes autour de la douane. Le chiffre reste une estimation.</p>
         </div>
     </div>
 {% endblock %}

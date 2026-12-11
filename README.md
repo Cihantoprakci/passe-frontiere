@@ -18,9 +18,17 @@ Site en ligne : https://passe-frontiere.ctdigitalweb.com
 
 ## Comment le retard est calculé
 
-Il n'existe pas de donnée officielle sur l'attente aux douanes. Toutes les 15 minutes, l'application demande à TomTom le temps de passage d'un tronçon d'environ 1 km autour de chaque douane, avec et sans trafic. La différence donne le retard. Les relevés sont gardés pour calculer les heures creuses.
+Il n'existe pas de donnée officielle sur l'attente aux douanes. L'application demande à TomTom le temps d'un vrai trajet par douane (de 5 à 13 km, d'une commune française à une commune suisse, par exemple d'Annemasse à Chêne-Bougeries pour Moillesulaz), avec et sans trafic. Le trajet doit passer à moins de 100 m de la douane, ce qui empêche TomTom de prendre un autre passage. La différence donne le retard. Les 2 sens sont mesurés : vers Genève et vers la France.
 
-Un relevé de plus de 30 minutes n'est plus utilisé pour le conseil : la page affiche alors l'heure de la dernière mesure.
+Pour rester dans le gratuit de TomTom (20 000 appels par mois), la mesure se fait toutes les 15 minutes aux heures de pointe des jours de semaine (6 h à 10 h vers Genève, 15 h 30 à 19 h 30 vers la France), une fois par heure le reste de la journée et jamais entre 22 h et 6 h. Cela fait environ 9 100 appels par mois (`src/Service/MeasureSchedule.php`).
+
+Un relevé de plus de 75 minutes n'est plus utilisé pour le conseil : la page affiche alors l'heure de la dernière mesure. Les anciens relevés sur un tronçon de 1 km (avant le 11 décembre 2026) n'ont pas de sens et ne sont plus utilisés.
+
+Pour vérifier les trajets après un changement (12 appels TomTom, rien n'est enregistré) :
+
+```bash
+php bin/console app:check-routes
+```
 
 ## Technologies
 
@@ -113,7 +121,7 @@ En ligne, une tâche planifiée appelle toutes les 15 minutes :
 https://passe-frontiere.ctdigitalweb.com/cron/releve?token=VOTRE_CRON_TOKEN
 ```
 
-Chaque appel enregistre un relevé par douane puis envoie les alertes qui doivent partir. Un deuxième appel moins de 10 minutes après le premier n'enregistre rien.
+Chaque appel enregistre un relevé par douane et par sens à mesurer à ce moment-là, puis envoie les alertes qui doivent partir. Un deuxième appel moins de 10 minutes après le premier n'enregistre rien. Une alerte qui commence le matin surveille le sens vers Genève, une alerte qui commence l'après-midi le sens vers la France.
 
 ## Mise en ligne
 

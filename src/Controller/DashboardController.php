@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Alert;
+use App\Entity\BorderReading;
 use App\Entity\User;
 use App\Repository\BorderReadingRepository;
 use App\Repository\BorderRepository;
@@ -30,7 +31,8 @@ class DashboardController extends AbstractController
 
         $station = $commute ? $commute->getStationFrom() : 'Annemasse';
         $border = $commute?->getBorder() ?? $borderRepository->findOneBy(['slug' => 'moillesulaz']);
-        $reading = $border ? $readingRepository->findLatest($border) : null;
+        // Le tableau de bord ne conseille encore que le trajet aller, vers Genève.
+        $reading = $border ? $readingRepository->findLatest($border, BorderReading::TO_GENEVA) : null;
 
         $now = new \DateTimeImmutable();
         $departure = $tripAdvisor->getDepartureTime($commute?->getLeaveAt(), $now);

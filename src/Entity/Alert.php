@@ -110,6 +110,12 @@ class Alert
         return $this;
     }
 
+    // Une alerte du matin surveille l'aller vers Genève, une alerte de l'après-midi le retour vers la France.
+    public function getDirection(): string
+    {
+        return (int) $this->windowStart->format('G') < 12 ? BorderReading::TO_GENEVA : BorderReading::TO_FRANCE;
+    }
+
     public function isActive(): bool
     {
         return $this->active;

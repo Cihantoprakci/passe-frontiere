@@ -17,6 +17,16 @@ class BorderFixtures extends Fixture
         ['Perly', 'perly', 'Saint-Julien-en-Genevois', 'Perly-Certoux', 'Route de Saint-Julien', 46.14900, 6.08700, 46.15350, 6.09150, null],
     ];
 
+    // Mêmes trajets que la migration Version20261210161711.
+    private const ROUTES = [
+        'moillesulaz' => ['Annemasse', 46.19340, 6.23411, 'Chêne-Bougeries', 46.19636, 6.18541],
+        'thonex-vallard' => ['Étrembières', 46.17865, 6.22618, 'Chêne-Bougeries', 46.19636, 6.18541],
+        'veyrier' => ['Étrembières', 46.17865, 6.22618, 'Carouge', 46.18467, 6.13968],
+        'croix-de-rozon' => ['Bossey', 46.15166, 6.15886, 'Carouge', 46.18467, 6.13968],
+        'bardonnex' => ['Neydens', 46.12086, 6.10398, 'Plan-les-Ouates', 46.16831, 6.11789],
+        'perly' => ['Neydens', 46.12086, 6.10398, 'Plan-les-Ouates', 46.16831, 6.11789],
+    ];
+
     public function load(ObjectManager $manager): void
     {
         foreach (self::BORDERS as $data) {
@@ -31,6 +41,11 @@ class BorderFixtures extends Fixture
             $border->setEndLat($data[7]);
             $border->setEndLng($data[8]);
             $border->setPhoto($data[9]);
+            if (isset(self::ROUTES[$data[1]])) {
+                [$frenchName, $frenchLat, $frenchLng, $swissName, $swissLat, $swissLng] = self::ROUTES[$data[1]];
+                $border->setFrenchPoint($frenchName, $frenchLat, $frenchLng);
+                $border->setSwissPoint($swissName, $swissLat, $swissLng);
+            }
 
             $manager->persist($border);
             $this->addReference('border-' . $data[1], $border);

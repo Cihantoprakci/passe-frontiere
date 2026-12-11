@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Border;
 use App\Entity\BorderReading;
 use App\Repository\BorderReadingRepository;
+use App\Repository\BorderRepository;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,21 +18,40 @@ class BorderController extends AbstractController
 {
     public const DAYS = [1 => 'lundi', 2 => 'mardi', 3 => 'mercredi', 4 => 'jeudi', 5 => 'vendredi', 6 => 'samedi', 7 => 'dimanche'];
 
-    private const FIRST_HOUR = 5;
+    private const FIRST_HOUR = 6;
 
     private const LAST_HOUR = 21;
 
     private const BUSY_MINUTES = 5;
 
+    // Où chercher la meilleure heure : le matin vers Genève, le soir vers la France.
+    private const BEST_HOURS = [
+        BorderReading::TO_GENEVA => [6, 9, 'le matin'],
+        BorderReading::TO_FRANCE => [15, 19, 'le soir'],
+    ];
+
     #[Route('/douanes', name: 'border_index')]
-    public function index(BorderReadingRepository $readingRepository): Response
+    public function index(Request $request, BorderRepository $borderRepository, BorderReadingRepository $readingRepository): Response
     {
-        $readings = $readingRepository->findLatestForAllBorders();
+        $direction = $this->getDirection($request);
+        $rows = [];
+
+        foreach ($borderRepository->findActive() as $border) {
+            $readings = [];
+            foreach (array_keys(BorderReading::DIRECTIONS) as $item) {
+                $readings[$item] = $readingRepository->findLatest($border, $item);
+            }
+            $rows[] = ['border' => $border, 'readings' => $readings];
+        }
+
+        usort($rows, fn (array $a, array $b) => $this->getSortKey($a['readings'][$direction]) <=> $this->getSortKey($b['readings'][$direction]));
 
         return $this->render('border/index.html.twig', [
-            'readings' => $readings,
-            'fastest' => $this->getFastest($readings),
-            'latest' => $this->getLatest($readings),
+            'rows' => $rows,
+            'direction' => $direction,
+            'directions' => BorderReading::DIRECTIONS,
+            'fastest' => $this->getFastest($rows, $direction),
+            'latest' => $this->getLatest($rows),
         ]);
     }
 
@@ -42,12 +62,13 @@ class BorderController extends AbstractController
         BorderReadingRepository $readingRepository,
         ChartBuilderInterface $chartBuilder,
     ): Response {
+        $direction = $this->getDirection($request);
         $day = $request->query->getInt('jour', (int) date('N'));
         if (!isset(self::DAYS[$day])) {
             $day = 1;
         }
 
-        $averages = $readingRepository->findAverageDelayByHour($border, $day);
+        $averages = $readingRepository->findAverageDelayByHour($border, $day, $direction);
         $hours = [];
         for ($hour = self::FIRST_HOUR; $hour <= self::LAST_HOUR; $hour++) {
             $hours[$hour] = $averages[$hour] ?? null;
@@ -55,21 +76,37 @@ class BorderController extends AbstractController
 
         return $this->render('border/show.html.twig', [
             'border' => $border,
-            'reading' => $readingRepository->findLatest($border),
+            'reading' => $readingRepository->findLatest($border, $direction),
+            'direction' => $direction,
+            'directions' => BorderReading::DIRECTIONS,
             'day' => $day,
             'days' => self::DAYS,
             'hasData' => count($averages) > 0,
             'busyMinutes' => self::BUSY_MINUTES,
             'busyRanges' => $this->getBusyRanges($hours),
-            'bestHour' => $this->getBestMorningHour($hours),
+            'bestHour' => $this->getBestHour($hours, $direction),
+            'bestMoment' => self::BEST_HOURS[$direction][2],
             'chart' => $this->createChart($chartBuilder, $hours),
         ]);
     }
 
-    private function getFastest(array $readings): ?BorderReading
+    private function getDirection(Request $request): string
     {
-        foreach ($readings as $reading) {
-            if ($reading->isFresh()) {
+        $direction = $request->query->getString('sens');
+
+        return isset(BorderReading::DIRECTIONS[$direction]) ? $direction : BorderReading::getCurrentDirection();
+    }
+
+    private function getSortKey(?BorderReading $reading): int
+    {
+        return $reading ? $reading->getDelaySeconds() : PHP_INT_MAX;
+    }
+
+    private function getFastest(array $rows, string $direction): ?BorderReading
+    {
+        foreach ($rows as $row) {
+            $reading = $row['readings'][$direction];
+            if ($reading && $reading->isFresh()) {
                 return $reading;
             }
         }
@@ -77,13 +114,15 @@ class BorderController extends AbstractController
         return null;
     }
 
-    private function getLatest(array $readings): ?BorderReading
+    private function getLatest(array $rows): ?BorderReading
     {
         $latest = null;
 
-        foreach ($readings as $reading) {
-            if (!$latest || $reading->getMeasuredAt() > $latest->getMeasuredAt()) {
-                $latest = $reading;
+        foreach ($rows as $row) {
+            foreach ($row['readings'] as $reading) {
+                if ($reading && (!$latest || $reading->getMeasuredAt() > $latest->getMeasuredAt())) {
+                    $latest = $reading;
+                }
             }
         }
 
@@ -113,11 +152,12 @@ class BorderController extends AbstractController
         return $ranges;
     }
 
-    private function getBestMorningHour(array $hours): ?int
+    private function getBestHour(array $hours, string $direction): ?int
     {
+        [$first, $last] = self::BEST_HOURS[$direction];
         $best = null;
 
-        for ($hour = self::FIRST_HOUR; $hour <= 9; $hour++) {
+        for ($hour = $first; $hour <= $last; $hour++) {
             if ($hours[$hour] === null) {
                 continue;
             }

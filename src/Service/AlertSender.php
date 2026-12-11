@@ -33,7 +33,7 @@ class AlertSender
                 continue;
             }
 
-            $reading = $this->readingRepository->findLatest($alert->getBorder());
+            $reading = $this->readingRepository->findLatest($alert->getBorder(), $alert->getDirection());
             if (!$reading || !$reading->isFresh($now) || $reading->getDelayMinutes() < $alert->getThresholdMinutes()) {
                 continue;
             }
@@ -41,7 +41,7 @@ class AlertSender
             $email = (new TemplatedEmail())
                 ->from($this->mailerFrom)
                 ->to($alert->getUser()->getEmail())
-                ->subject('Ça bouchonne à ' . $alert->getBorder()->getName())
+                ->subject('Ça bouchonne à ' . $alert->getBorder()->getName() . ', ' . $reading->getDirectionLabel())
                 ->htmlTemplate('emails/alert.html.twig')
                 ->context(['alert' => $alert, 'reading' => $reading]);
 

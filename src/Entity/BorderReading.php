@@ -7,9 +7,17 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: BorderReadingRepository::class)]
 #[ORM\Index(columns: ['border_id', 'measured_at'])]
+#[ORM\Index(columns: ['border_id', 'direction', 'measured_at'])]
 class BorderReading
 {
-    public const FRESH_MINUTES = 30;
+    // Hors des heures de pointe, chaque sens n'est mesuré qu'une fois par heure.
+    public const FRESH_MINUTES = 75;
+
+    public const TO_GENEVA = 'geneve';
+
+    public const TO_FRANCE = 'france';
+
+    public const DIRECTIONS = [self::TO_GENEVA => 'vers Genève', self::TO_FRANCE => 'vers la France'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -31,6 +39,10 @@ class BorderReading
 
     #[ORM\Column]
     private ?int $delaySeconds = null;
+
+    // Vide pour les anciens relevés sur 1 km, qui ne sont plus utilisés.
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $direction = null;
 
     public function getId(): ?int
     {
@@ -95,6 +107,30 @@ class BorderReading
         $this->delaySeconds = $delaySeconds;
 
         return $this;
+    }
+
+    public function getDirection(): ?string
+    {
+        return $this->direction;
+    }
+
+    public function setDirection(string $direction): static
+    {
+        $this->direction = $direction;
+
+        return $this;
+    }
+
+    public function getDirectionLabel(): string
+    {
+        return self::DIRECTIONS[$this->direction] ?? '';
+    }
+
+    public static function getCurrentDirection(?\DateTimeImmutable $now = null): string
+    {
+        $now ??= new \DateTimeImmutable();
+
+        return (int) $now->format('G') < 13 ? self::TO_GENEVA : self::TO_FRANCE;
     }
 
     public function getDelayMinutes(): int

@@ -57,10 +57,14 @@ abstract class AppTestCase extends WebTestCase
         return $border;
     }
 
-    protected function createReading(int $minutes, string $date = 'now', ?Border $border = null): BorderReading
+    // Sans sens ($direction à null), c'est un ancien relevé sur 1 km.
+    protected function createReading(int $minutes, string $date = 'now', ?Border $border = null, ?string $direction = BorderReading::TO_GENEVA): BorderReading
     {
         $reading = new BorderReading();
         $reading->setBorder($border ?? $this->border);
+        if ($direction) {
+            $reading->setDirection($direction);
+        }
         $reading->setMeasuredAt(new \DateTimeImmutable($date));
         $reading->setFreeFlowSeconds(120);
         $reading->setTravelSeconds(120 + $minutes * 60);
