@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\BorderReading;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -20,12 +21,13 @@ class TrainClient
     ) {
     }
 
-    public function getNextTrains(string $station, int $limit = 6, ?\DateTimeImmutable $from = null): array
+    // $direction : vers Genève (de la gare à Genève-Cornavin) ou vers la France (le retour, de Genève-Cornavin à la gare).
+    public function getNextTrains(string $station, int $limit = 6, ?\DateTimeImmutable $from = null, string $direction = BorderReading::TO_GENEVA): array
     {
         $from ??= new \DateTimeImmutable();
         $trains = [];
 
-        foreach ($this->getTrains($station, $from) as $train) {
+        foreach ($this->getTrains($station, $from, $direction) as $train) {
             if ($train['departure']->modify('+' . $train['delay'] . ' minutes') >= $from) {
                 $trains[] = $train;
             }
@@ -34,19 +36,20 @@ class TrainClient
         return array_slice($trains, 0, $limit);
     }
 
-    private function getTrains(string $station, \DateTimeImmutable $from): array
+    private function getTrains(string $station, \DateTimeImmutable $from, string $direction): array
     {
         $slot = $from > new \DateTimeImmutable() ? $from->format('H:i') : 'now';
-        $key = 'trains_' . md5($station . $slot);
+        $key = 'trains_' . md5($station . $slot . $direction);
+        [$start, $end] = $direction === BorderReading::TO_FRANCE ? [self::ARRIVAL, $station] : [$station, self::ARRIVAL];
 
-        return $this->cache->get($key, function (ItemInterface $item) use ($station, $from) {
+        return $this->cache->get($key, function (ItemInterface $item) use ($start, $end, $from) {
             $item->expiresAfter(60);
 
             try {
                 $response = $this->httpClient->request('GET', 'https://transport.opendata.ch/v1/connections', [
                     'query' => [
-                        'from' => $station,
-                        'to' => self::ARRIVAL,
+                        'from' => $start,
+                        'to' => $end,
                         'date' => $from->format('Y-m-d'),
                         'time' => $from->format('H:i'),
                         'limit' => self::API_LIMIT,

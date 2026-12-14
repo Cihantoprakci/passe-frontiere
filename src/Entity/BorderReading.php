@@ -133,6 +133,12 @@ class BorderReading
         return (int) $now->format('G') < 13 ? self::TO_GENEVA : self::TO_FRANCE;
     }
 
+    // Le sens demandé dans l'adresse (?sens=), ou celui du moment s'il est absent ou inconnu.
+    public static function chooseDirection(string $asked, ?\DateTimeImmutable $now = null): string
+    {
+        return isset(self::DIRECTIONS[$asked]) ? $asked : self::getCurrentDirection($now);
+    }
+
     public function getDelayMinutes(): int
     {
         return (int) round($this->delaySeconds / 60);

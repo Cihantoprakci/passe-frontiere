@@ -12,6 +12,7 @@ use App\Service\TrainClient;
 use App\Service\TripAdvisor;
 use App\Service\WeatherClient;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -19,6 +20,7 @@ class DashboardController extends AbstractController
 {
     #[Route('/', name: 'dashboard')]
     public function index(
+        Request $request,
         BorderRepository $borderRepository,
         BorderReadingRepository $readingRepository,
         TrainClient $trainClient,
@@ -31,13 +33,17 @@ class DashboardController extends AbstractController
 
         $station = $commute ? $commute->getStationFrom() : 'Annemasse';
         $border = $commute?->getBorder() ?? $borderRepository->findOneBy(['slug' => 'moillesulaz']);
-        // Le tableau de bord ne conseille encore que le trajet aller, vers Genève.
-        $reading = $border ? $readingRepository->findLatest($border, BorderReading::TO_GENEVA) : null;
 
+        // L'aller (vers Genève) le matin, le retour (vers la France) à partir de 13 h, sauf si l'utilisateur choisit.
         $now = new \DateTimeImmutable();
-        $departure = $tripAdvisor->getDepartureTime($commute?->getLeaveAt(), $now);
+        $direction = BorderReading::chooseDirection($request->query->getString('sens'), $now);
+        $isReturn = $direction === BorderReading::TO_FRANCE;
+        $reading = $border ? $readingRepository->findLatest($border, $direction) : null;
 
-        $trains = $trainClient->getNextTrains($station, 3, $departure);
+        // L'heure de départ enregistrée est celle de l'aller : le retour part maintenant.
+        $departure = $isReturn ? $now : $tripAdvisor->getDepartureTime($commute?->getLeaveAt(), $now);
+
+        $trains = $trainClient->getNextTrains($station, 3, $departure, $direction);
         $train = $trains[0] ?? null;
 
         $carMinutes = $tripAdvisor->getCarMinutes($station, $reading, $now);
@@ -49,8 +55,10 @@ class DashboardController extends AbstractController
         }
 
         return $this->render('dashboard/index.html.twig', [
+            'direction' => $direction,
+            'from' => $isReturn ? TrainClient::ARRIVAL : $station,
+            'to' => $isReturn ? $station : TrainClient::ARRIVAL,
             'station' => $station,
-            'arrival' => TrainClient::ARRIVAL,
             'leaveAt' => $departure > $now ? $departure : null,
             'border' => $border,
             'reading' => $reading,

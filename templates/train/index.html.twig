@@ -1,17 +1,26 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Prochains trains vers Genève | Passe-Frontière{% endblock %}
+{% set title = direction == 'france' ? 'Prochains trains depuis Genève' : 'Prochains trains vers Genève' %}
+
+{% block title %}{{ title }} | Passe-Frontière{% endblock %}
 
 {% block body %}
     <div class="container page">
         <div class="stack">
-            <h1 class="title-icon">{{ source('icons/train.svg') }} Prochains trains vers Genève</h1>
+            <h1 class="title-icon">{{ source('icons/train.svg') }} {{ title }}</h1>
             <p class="muted">Léman Express et trains régionaux, horaires en temps réel</p>
         </div>
 
+        <nav class="days" aria-label="Choisir le sens">
+            {% for key, label in {geneve: 'Aller, vers Genève', france: 'Retour, depuis Genève'} %}
+                <a href="{{ path('train_index', {gare: station, sens: key}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>
+
         <form class="form narrow" method="get" action="{{ path('train_index') }}">
+            <input type="hidden" name="sens" value="{{ direction }}">
             <div>
-                <label for="gare">Gare de départ</label>
+                <label for="gare">Votre gare en France</label>
                 <select id="gare" name="gare">
                     {% for name in stations %}
                         <option value="{{ name }}" {% if name == station %}selected{% endif %}>{{ name }}</option>

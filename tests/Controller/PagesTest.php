@@ -37,6 +37,9 @@ class PagesTest extends AppTestCase
             ['/douanes?sens=inconnu'],
             ['/trains'],
             ['/trains?gare=Lyon'],
+            ['/trains?sens=france'],
+            ['/?sens=france'],
+            ['/?sens=inconnu'],
             ['/methode'],
             ['/mentions-legales'],
             ['/confidentialite'],
@@ -57,7 +60,7 @@ class PagesTest extends AppTestCase
     {
         FakeApi::$trainsDown = true;
         $this->createReading(3);
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/?sens=geneve');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('h1', 'Horaires des trains indisponibles');
@@ -67,10 +70,34 @@ class PagesTest extends AppTestCase
     public function testDashboardShowsOldReading(): void
     {
         $this->createReading(12, '-2 hours');
-        $this->client->request('GET', '/');
+        $this->client->request('GET', '/?sens=geneve');
 
         $this->assertSelectorTextContains('.infos', 'Donnée ancienne');
         $this->assertSelectorTextNotContains('main', '+12 min');
+    }
+
+    public function testDashboardShowsTheWayToGeneva(): void
+    {
+        $this->createReading(4);
+        $this->createReading(17, 'now', null, BorderReading::TO_FRANCE);
+
+        $this->client->request('GET', '/?sens=geneve');
+
+        $this->assertSelectorTextContains('.hero__text', 'Annemasse vers Genève-Cornavin');
+        $this->assertSelectorTextContains('.box--car', '+4 min à la douane');
+        $this->assertSelectorTextContains('nav.days [aria-current]', 'Aller');
+    }
+
+    public function testDashboardShowsTheWayHome(): void
+    {
+        $this->createReading(4);
+        $this->createReading(17, 'now', null, BorderReading::TO_FRANCE);
+
+        $this->client->request('GET', '/?sens=france');
+
+        $this->assertSelectorTextContains('.hero__text', 'Genève-Cornavin vers Annemasse');
+        $this->assertSelectorTextContains('.box--car', '+17 min à la douane');
+        $this->assertSelectorTextContains('nav.days [aria-current]', 'Retour');
     }
 
     public function testBordersAreSortedByDelayAndUseLatestReading(): void

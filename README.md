@@ -8,10 +8,10 @@ Site en ligne : https://passe-frontiere.ctdigitalweb.com
 
 ## Fonctionnalités
 
-- Tableau de bord : train ou voiture, en comparant les heures d'arrivée (attente du train comprise)
-- Les 6 douanes du Genevois avec leur retard actuel
-- Fiche de chaque douane avec le retard moyen heure par heure sur les 5 dernières semaines
-- Prochains trains vers Genève-Cornavin depuis 5 gares
+- Tableau de bord : train ou voiture, en comparant les heures d'arrivée (attente du train comprise), pour l'aller vers Genève et pour le retour (affiché d'office à partir de 13 h)
+- Les 6 douanes du Genevois avec leur retard actuel, dans les 2 sens
+- Fiche de chaque douane avec le retard moyen heure par heure sur les 5 dernières semaines, dans les 2 sens
+- Prochains trains entre Genève-Cornavin et 5 gares, à l'aller et au retour
 - Compte utilisateur : trajet habituel et alertes par e-mail quand une douane bouchonne
 - Adresse e-mail confirmée par un lien avant tout envoi d'alerte, mot de passe oublié
 - Application installable sur téléphone (manifest et service worker)

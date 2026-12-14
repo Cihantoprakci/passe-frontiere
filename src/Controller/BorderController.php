@@ -92,9 +92,7 @@ class BorderController extends AbstractController
 
     private function getDirection(Request $request): string
     {
-        $direction = $request->query->getString('sens');
-
-        return isset(BorderReading::DIRECTIONS[$direction]) ? $direction : BorderReading::getCurrentDirection();
+        return BorderReading::chooseDirection($request->query->getString('sens'));
     }
 
     private function getSortKey(?BorderReading $reading): int

@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service;
 
+use App\Entity\BorderReading;
 use App\Service\TrainClient;
 use App\Tests\FakeApi;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,23 @@ class TrainClientTest extends TestCase
 
         $this->assertCount(1, $client->getNextTrains('Annemasse', 1));
         $this->assertCount(3, $client->getNextTrains('Annemasse', 3));
+    }
+
+    public function testAsksForTheWayHomeFromGeneva(): void
+    {
+        $urls = [];
+        $httpClient = new MockHttpClient(function (string $method, string $url) use (&$urls) {
+            $urls[] = urldecode($url);
+
+            return new MockResponse(json_encode(['connections' => [FakeApi::connection()]]));
+        });
+        $client = new TrainClient($httpClient, new ArrayAdapter());
+
+        $client->getNextTrains('Annemasse', 3, null, BorderReading::TO_GENEVA);
+        $client->getNextTrains('Annemasse', 3, null, BorderReading::TO_FRANCE);
+
+        $this->assertStringContainsString('from=Annemasse&to=Genève-Cornavin', $urls[0]);
+        $this->assertStringContainsString('from=Genève-Cornavin&to=Annemasse', $urls[1]);
     }
 
     public function testReturnsNothingWhenApiIsDown(): void

@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\BorderReading;
 use App\Entity\User;
 use App\Service\TrainClient;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -22,12 +23,15 @@ class TrainController extends AbstractController
             $station = 'Annemasse';
         }
 
-        $trains = $trainClient->getNextTrains($station, 6);
+        $direction = BorderReading::chooseDirection($request->query->getString('sens'));
+        $isReturn = $direction === BorderReading::TO_FRANCE;
+        $trains = $trainClient->getNextTrains($station, 6, null, $direction);
 
         return $this->render('train/index.html.twig', [
             'stations' => TrainClient::STATIONS,
             'station' => $station,
-            'arrival' => TrainClient::ARRIVAL,
+            'direction' => $direction,
+            'arrival' => $isReturn ? $station : TrainClient::ARRIVAL,
             'next' => $trains[0] ?? null,
             'others' => array_slice($trains, 1),
         ]);
