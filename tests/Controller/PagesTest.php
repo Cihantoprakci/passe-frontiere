@@ -46,6 +46,7 @@ class PagesTest extends AppTestCase
             ['/connexion'],
             ['/inscription'],
             ['/mot-de-passe/oublie'],
+            ['/mon-trajet'],
         ];
     }
 

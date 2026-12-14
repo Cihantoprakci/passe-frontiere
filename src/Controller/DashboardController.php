@@ -3,10 +3,12 @@
 namespace App\Controller;
 
 use App\Entity\Alert;
+use App\Entity\Border;
 use App\Entity\BorderReading;
 use App\Entity\User;
 use App\Repository\BorderReadingRepository;
 use App\Repository\BorderRepository;
+use App\Service\CommuteCookie;
 use App\Service\ExchangeRateClient;
 use App\Service\TrainClient;
 use App\Service\TripAdvisor;
@@ -27,12 +29,13 @@ class DashboardController extends AbstractController
         WeatherClient $weatherClient,
         ExchangeRateClient $exchangeRateClient,
         TripAdvisor $tripAdvisor,
+        CommuteCookie $commuteCookie,
     ): Response {
         $user = $this->getUser();
-        $commute = $user instanceof User ? $user->getCommute() : null;
+        $commute = ($user instanceof User ? $user->getCommute() : null) ?? $commuteCookie->read($request);
 
         $station = $commute ? $commute->getStationFrom() : 'Annemasse';
-        $border = $commute?->getBorder() ?? $borderRepository->findOneBy(['slug' => 'moillesulaz']);
+        $border = $commute?->getBorder() ?? $borderRepository->findOneBy(['slug' => Border::DEFAULT_SLUG]);
 
         // L'aller (vers Genève) le matin, le retour (vers la France) à partir de 13 h, sauf si l'utilisateur choisit.
         $now = new \DateTimeImmutable();

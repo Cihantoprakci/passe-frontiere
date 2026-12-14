@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Form\RegistrationType;
 use App\Repository\UserRepository;
 use App\Service\AccountMailer;
+use App\Service\CommuteCookie;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -27,6 +28,7 @@ class RegistrationController extends AbstractController
         Security $security,
         AccountMailer $accountMailer,
         RateLimiterFactoryInterface $accountEmailLimiter,
+        CommuteCookie $commuteCookie,
     ): Response {
         if ($this->getUser()) {
             return $this->redirectToRoute('account');
@@ -45,7 +47,8 @@ class RegistrationController extends AbstractController
 
             $plainPassword = $form->get('plainPassword')->getData();
             $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
-            $user->setCommute(new Commute());
+            // Le trajet choisi avant l'inscription, sur cet appareil, passe dans le compte.
+            $user->setCommute($commuteCookie->read($request) ?? new Commute());
 
             $entityManager->persist($user);
             $entityManager->flush();

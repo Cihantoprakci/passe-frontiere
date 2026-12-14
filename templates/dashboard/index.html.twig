@@ -35,7 +35,7 @@
                     <h1>{{ moment }}, prenez la voiture.</h1>
                     <p class="muted">Elle vous fera arriver {{ advice.gain }} minute{{ advice.gain > 1 ? 's' }} plus tôt que le train.</p>
                 {% endif %}
-                <a href="{{ app.user ? path('account') : path('app_login') }}">Modifier mon trajet</a>
+                <a href="{{ path('commute_edit') }}">Modifier mon trajet</a>
             </div>
         </div>
     </section>

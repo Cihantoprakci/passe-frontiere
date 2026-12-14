@@ -10,6 +10,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: BorderRepository::class)]
 class Border
 {
+    // La douane proposée tant que l'utilisateur n'en a pas choisi une : la plus fréquentée depuis Annemasse.
+    public const DEFAULT_SLUG = 'moillesulaz';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]

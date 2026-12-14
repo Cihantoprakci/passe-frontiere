@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon trajet | Passe-Frontière{% endblock %}
+
+{% block body %}
+    <div class="container page">
+        <div class="stack">
+            <h1 class="title-icon">{{ source('icons/route.svg') }} Mon trajet</h1>
+            {% if hasAccount %}
+                <p class="muted">Votre trajet est enregistré dans votre compte.</p>
+            {% else %}
+                <p class="muted">Pas besoin de compte&nbsp;: votre choix est gardé sur cet appareil.</p>
+            {% endif %}
+        </div>
+
+        {{ form_start(form, {attr: {class: 'form narrow', novalidate: 'novalidate'}}) }}
+            {{ form_row(form.stationFrom) }}
+            {{ form_row(form.border) }}
+            {{ form_row(form.leaveAt, {help: 'Le matin, le conseil est donné pour cette heure-là, dès 1 heure avant.'}) }}
+            <div>
+                <button class="button" type="submit">Enregistrer mon trajet</button>
+            </div>
+        {{ form_end(form) }}
+
+        {% if not hasAccount %}
+            <p class="icon-text">
+                {{ source('icons/bell.svg') }}
+                <span>Pour être prévenu par e-mail quand votre douane bouchonne, <a href="{{ path('app_register') }}">créez un compte</a>. Votre trajet y sera repris.</span>
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

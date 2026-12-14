@@ -12,7 +12,8 @@ Site en ligne : https://passe-frontiere.ctdigitalweb.com
 - Les 6 douanes du Genevois avec leur retard actuel, dans les 2 sens
 - Fiche de chaque douane avec le retard moyen heure par heure sur les 5 dernières semaines, dans les 2 sens
 - Prochains trains entre Genève-Cornavin et 5 gares, à l'aller et au retour
-- Compte utilisateur : trajet habituel et alertes par e-mail quand une douane bouchonne
+- Trajet habituel (gare, douane, heure de départ) choisi sans compte, gardé dans le navigateur ; repris dans le compte à l'inscription
+- Compte utilisateur : alertes par e-mail quand une douane bouchonne
 - Adresse e-mail confirmée par un lien avant tout envoi d'alerte, mot de passe oublié
 - Application installable sur téléphone (manifest et service worker)
 
