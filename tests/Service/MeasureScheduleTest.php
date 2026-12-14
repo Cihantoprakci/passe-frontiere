@@ -39,6 +39,46 @@ class MeasureScheduleTest extends TestCase
         ];
     }
 
+    public function testCatchesUpADirectionWhoseLastMeasureIsTooOld(): void
+    {
+        $schedule = new MeasureSchedule();
+        $now = new \DateTimeImmutable('2026-12-10 14:20');
+        $last = [
+            BorderReading::TO_GENEVA => new \DateTimeImmutable('2026-12-10 13:02'),
+            BorderReading::TO_FRANCE => new \DateTimeImmutable('2026-12-10 14:02'),
+        ];
+
+        $this->assertSame([BorderReading::TO_GENEVA], $schedule->getDirectionsDue($now, $last));
+    }
+
+    public function testCatchesUpWhenNothingWasMeasuredYet(): void
+    {
+        $schedule = new MeasureSchedule();
+
+        $this->assertSame(
+            [BorderReading::TO_GENEVA, BorderReading::TO_FRANCE],
+            $schedule->getDirectionsDue(new \DateTimeImmutable('2026-12-10 14:20'), []),
+        );
+    }
+
+    public function testNeverCatchesUpAtNight(): void
+    {
+        $schedule = new MeasureSchedule();
+
+        $this->assertSame([], $schedule->getDirectionsDue(new \DateTimeImmutable('2026-12-10 23:20'), []));
+    }
+
+    public function testDoesNotAddCallsWhenMeasuresAreOnTime(): void
+    {
+        $schedule = new MeasureSchedule();
+        $last = [
+            BorderReading::TO_GENEVA => new \DateTimeImmutable('2026-12-10 14:02'),
+            BorderReading::TO_FRANCE => new \DateTimeImmutable('2026-12-10 14:02'),
+        ];
+
+        $this->assertSame([], $schedule->getDirectionsDue(new \DateTimeImmutable('2026-12-10 14:47'), $last));
+    }
+
     public function testStaysUnderTheFreeTomTomQuota(): void
     {
         $schedule = new MeasureSchedule();

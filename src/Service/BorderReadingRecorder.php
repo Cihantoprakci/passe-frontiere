@@ -30,7 +30,7 @@ class BorderReadingRecorder
             return 0;
         }
 
-        $directions = $this->schedule->getDirectionsDue($now);
+        $directions = $this->schedule->getDirectionsDue($now, $this->readingRepository->findLastMeasureDates());
         if (!$directions) {
             return 0;
         }

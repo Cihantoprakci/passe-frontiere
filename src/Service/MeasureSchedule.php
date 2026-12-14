@@ -23,7 +23,14 @@ class MeasureSchedule
         BorderReading::TO_FRANCE => ['15:30', '19:30'],
     ];
 
-    public function getDirectionsDue(\DateTimeImmutable $now): array
+    // Au-delà, un sens est rattrapé tout de suite (après une panne de TomTom ou une mise en ligne).
+    // En temps normal, la mesure d'une heure a au plus 45 minutes quand passe le dernier quart d'heure : aucun appel en plus.
+    private const CATCH_UP_MINUTES = 55;
+
+    /**
+     * @param array<string, \DateTimeImmutable>|null $lastMeasures dernier relevé par sens ; null pour suivre le seul calendrier
+     */
+    public function getDirectionsDue(\DateTimeImmutable $now, ?array $lastMeasures = null): array
     {
         $hour = (int) $now->format('G');
         if ($hour < self::FIRST_HOUR || $hour > self::LAST_HOUR) {
@@ -38,11 +45,22 @@ class MeasureSchedule
         foreach (self::RUSH as $direction => [$from, $to]) {
             $rush = $weekday && $time >= $from && $time < $to;
 
-            if ($rush || $startOfHour) {
+            if ($rush || $startOfHour || $this->isOverdue($direction, $now, $lastMeasures)) {
                 $directions[] = $direction;
             }
         }
 
         return $directions;
+    }
+
+    private function isOverdue(string $direction, \DateTimeImmutable $now, ?array $lastMeasures): bool
+    {
+        if ($lastMeasures === null) {
+            return false;
+        }
+
+        $last = $lastMeasures[$direction] ?? null;
+
+        return !$last || $last < $now->modify('-' . self::CATCH_UP_MINUTES . ' minutes');
     }
 }

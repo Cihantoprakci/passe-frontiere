@@ -20,7 +20,7 @@ Site en ligne : https://passe-frontiere.ctdigitalweb.com
 
 Il n'existe pas de donnée officielle sur l'attente aux douanes. L'application demande à TomTom le temps d'un vrai trajet par douane (de 5 à 13 km, d'une commune française à une commune suisse, par exemple d'Annemasse à Chêne-Bougeries pour Moillesulaz), avec et sans trafic. Le trajet doit passer à moins de 100 m de la douane, ce qui empêche TomTom de prendre un autre passage. La différence donne le retard. Les 2 sens sont mesurés : vers Genève et vers la France.
 
-Pour rester dans le gratuit de TomTom (20 000 appels par mois), la mesure se fait toutes les 15 minutes aux heures de pointe des jours de semaine (6 h à 10 h vers Genève, 15 h 30 à 19 h 30 vers la France), une fois par heure le reste de la journée et jamais entre 22 h et 6 h. Cela fait environ 9 100 appels par mois (`src/Service/MeasureSchedule.php`).
+Pour rester dans le gratuit de TomTom (20 000 appels par mois), la mesure se fait toutes les 15 minutes aux heures de pointe des jours de semaine (6 h à 10 h vers Genève, 15 h 30 à 19 h 30 vers la France), une fois par heure le reste de la journée et jamais entre 22 h et 6 h. Cela fait environ 9 100 appels par mois (`src/Service/MeasureSchedule.php`). Si TomTom échoue, chaque appel est réessayé une fois, et un sens dont le dernier relevé a plus de 55 minutes est rattrapé au quart d'heure suivant.
 
 Un relevé de plus de 75 minutes n'est plus utilisé pour le conseil : la page affiche alors l'heure de la dernière mesure. Les anciens relevés sur un tronçon de 1 km (avant le 11 décembre 2026) n'ont pas de sens et ne sont plus utilisés.
 

@@ -27,6 +27,28 @@ class BorderReadingRepository extends ServiceEntityRepository
         return $last?->getMeasuredAt();
     }
 
+    /**
+     * Date du dernier relevé de chaque sens, toutes douanes confondues.
+     *
+     * @return array<string, \DateTimeImmutable>
+     */
+    public function findLastMeasureDates(): array
+    {
+        $rows = $this->createQueryBuilder('r')
+            ->select('r.direction AS direction, MAX(r.measuredAt) AS last')
+            ->where('r.direction IS NOT NULL')
+            ->groupBy('r.direction')
+            ->getQuery()
+            ->getArrayResult();
+
+        $dates = [];
+        foreach ($rows as $row) {
+            $dates[$row['direction']] = new \DateTimeImmutable($row['last']);
+        }
+
+        return $dates;
+    }
+
     public function findAverageDelayByHour(Border $border, int $isoDay, string $direction, int $weeks = 5): array
     {
         $sql = 'SELECT HOUR(measured_at) AS hour, ROUND(AVG(delay_seconds) / 60) AS minutes
