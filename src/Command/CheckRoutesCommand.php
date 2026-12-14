@@ -50,7 +50,7 @@ class CheckRoutesCommand extends Command
                     round($times['travel'] / 60),
                     round($times['freeFlow'] / 60),
                     '+' . round(max(0, $times['travel'] - $times['freeFlow']) / 60),
-                ] : [$border->getName(), $label, $from . ' > ' . $to, 'échec', '', '', ''];
+                ] : [$border->getName(), $label, $from . ' > ' . $to, 'échec (' . $this->tomTomClient->getLastError() . ')', '', '', ''];
 
                 usleep(300000);
             }

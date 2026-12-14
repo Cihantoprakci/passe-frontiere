@@ -4,6 +4,8 @@ namespace App\Service;
 
 use App\Entity\Border;
 use App\Entity\BorderReading;
+use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class TomTomClient
@@ -11,9 +13,15 @@ class TomTomClient
     // Le trajet doit passer à moins de 100 m de la douane : TomTom ne peut pas l'éviter par un autre passage.
     private const CUSTOMS_RADIUS = 100;
 
+    // TomTom renvoie parfois une erreur 500 au hasard : on réessaie une fois, après une courte pause.
+    private const ATTEMPTS = 2;
+
+    private ?string $lastError = null;
+
     public function __construct(
         private HttpClientInterface $httpClient,
         private string $tomtomApiKey,
+        private int $retryDelaySeconds = 1,
     ) {
     }
 
@@ -22,12 +30,39 @@ class TomTomClient
         return $this->tomtomApiKey !== '';
     }
 
+    // La raison du dernier échec (par exemple « HTTP 500 »), jamais l'adresse appelée : elle contient la clé.
+    public function getLastError(): ?string
+    {
+        return $this->lastError;
+    }
+
     public function getTravelTimes(Border $border, string $direction): ?array
     {
+        $this->lastError = null;
         if (!$this->hasKey()) {
+            $this->lastError = 'pas de clé';
+
             return null;
         }
 
+        for ($attempt = 1; $attempt <= self::ATTEMPTS; $attempt++) {
+            if ($attempt > 1) {
+                sleep($this->retryDelaySeconds);
+            }
+
+            $times = $this->requestTravelTimes($border, $direction);
+            if ($times) {
+                $this->lastError = null;
+
+                return $times;
+            }
+        }
+
+        return null;
+    }
+
+    private function requestTravelTimes(Border $border, string $direction): ?array
+    {
         try {
             $response = $this->httpClient->request('GET', 'https://api.tomtom.com/routing/1/calculateRoute/' . $this->getLocations($border, $direction) . '/json', [
                 'query' => [
@@ -39,12 +74,24 @@ class TomTomClient
                 ],
             ]);
             $data = $response->toArray();
-        } catch (\Exception $e) {
+        } catch (HttpExceptionInterface $e) {
+            $this->lastError = 'HTTP ' . $e->getResponse()->getStatusCode();
+
+            return null;
+        } catch (TransportExceptionInterface) {
+            $this->lastError = 'réseau';
+
+            return null;
+        } catch (\Exception) {
+            $this->lastError = 'réponse illisible';
+
             return null;
         }
 
         $summary = $data['routes'][0]['summary'] ?? null;
         if (!$summary) {
+            $this->lastError = 'aucun trajet';
+
             return null;
         }
 

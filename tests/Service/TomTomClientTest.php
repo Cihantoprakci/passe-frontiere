@@ -38,6 +38,29 @@ class TomTomClientTest extends TestCase
         $this->assertStringContainsString('/calculateRoute/46.19300,6.20200:46.19100,6.21200/json', urldecode($this->urls[0]));
     }
 
+    public function testTriesAgainOnceWhenTomTomFails(): void
+    {
+        $client = $this->createClient([new MockResponse('{}', ['http_code' => 500])]);
+
+        $times = $client->getTravelTimes($this->createBorder(), BorderReading::TO_GENEVA);
+
+        $this->assertCount(2, $this->urls);
+        $this->assertSame(600, $times['travel']);
+        $this->assertNull($client->getLastError());
+    }
+
+    public function testGivesUpAfterTwoFailuresAndKeepsTheErrorCode(): void
+    {
+        $client = $this->createClient([
+            new MockResponse('{}', ['http_code' => 500]),
+            new MockResponse('{}', ['http_code' => 500]),
+        ]);
+
+        $this->assertNull($client->getTravelTimes($this->createBorder(), BorderReading::TO_GENEVA));
+        $this->assertCount(2, $this->urls);
+        $this->assertSame('HTTP 500', $client->getLastError());
+    }
+
     public function testReturnsNullWithoutKey(): void
     {
         $client = new TomTomClient(new MockHttpClient(), '');
@@ -45,10 +68,15 @@ class TomTomClientTest extends TestCase
         $this->assertNull($client->getTravelTimes($this->createBorder(), BorderReading::TO_GENEVA));
     }
 
-    private function createClient(): TomTomClient
+    // $failures : réponses d'erreur renvoyées avant la bonne réponse.
+    private function createClient(array $failures = []): TomTomClient
     {
-        $httpClient = new MockHttpClient(function (string $method, string $url) {
+        $httpClient = new MockHttpClient(function (string $method, string $url) use (&$failures) {
             $this->urls[] = $url;
+
+            if ($failures) {
+                return array_shift($failures);
+            }
 
             return new MockResponse(json_encode(['routes' => [['summary' => [
                 'lengthInMeters' => 4200,
@@ -57,7 +85,7 @@ class TomTomClientTest extends TestCase
             ]]]]));
         });
 
-        return new TomTomClient($httpClient, 'cle-de-test');
+        return new TomTomClient($httpClient, 'cle-de-test', 0);
     }
 
     private function createBorder(): Border
