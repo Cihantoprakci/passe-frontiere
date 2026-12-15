@@ -17,38 +17,8 @@
             {% endfor %}
         </nav>
 
-        {% if fastest %}
-            <p class="tip">{{ source('icons/car.svg') }} La plus rapide {{ directions[direction] }} en ce moment&nbsp;: {{ fastest.border.name }}, +{{ fastest.delayMinutes }} min.</p>
-        {% endif %}
+        {{ include('partials/_borders.html.twig') }}
 
-        <ul class="grid grid--3">
-            {% for row in rows %}
-                {% set reading = row.readings[direction] %}
-                <li class="box">
-                    <h2 class="small-title">{{ row.border.name }}</h2>
-                    <p class="small muted">{{ row.border.frenchSide }}</p>
-                    {% if reading %}
-                        <p class="icon-text">
-                            <span class="medium-number">+{{ reading.delayMinutes }} min</span>
-                            {{ include('partials/_status.html.twig', {status: reading.status}) }}
-                        </p>
-                        {% if not reading.fresh %}{{ include('partials/_measured.html.twig') }}{% endif %}
-                    {% else %}
-                        <p class="small">Pas encore de relevé {{ directions[direction] }}.</p>
-                    {% endif %}
-                    {% for key, label in directions|filter((label, key) => key != direction) %}
-                        {% set other = row.readings[key] %}
-                        {% if other and other.fresh %}
-                            <p class="small muted">{{ label|slice(0, 1)|upper ~ label|slice(1) }}&nbsp;: +{{ other.delayMinutes }} min</p>
-                        {% endif %}
-                    {% endfor %}
-                    <a href="{{ path('border_show', {slug: row.border.slug, sens: direction}) }}">Voir les heures creuses<span class="visually-hidden"> de {{ row.border.name }}</span></a>
-                </li>
-            {% else %}
-                <li>Aucune douane pour le moment.</li>
-            {% endfor %}
-        </ul>
-
-        <p><a href="{{ path('method') }}">Comment le retard est calculé</a></p>
+        <p class="small muted">Vert&nbsp;: moins de 5 min de retard. Orange&nbsp;: de 5 à 14 min. Rouge&nbsp;: 15 min ou plus. <a href="{{ path('method') }}">Comment le retard est calculé</a></p>
     </div>
 {% endblock %}

@@ -5,7 +5,7 @@ namespace App\Controller;
 use App\Entity\Border;
 use App\Entity\BorderReading;
 use App\Repository\BorderReadingRepository;
-use App\Repository\BorderRepository;
+use App\Service\BorderBoard;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,26 +31,15 @@ class BorderController extends AbstractController
     ];
 
     #[Route('/douanes', name: 'border_index')]
-    public function index(Request $request, BorderRepository $borderRepository, BorderReadingRepository $readingRepository): Response
+    public function index(Request $request, BorderBoard $borderBoard): Response
     {
         $direction = $this->getDirection($request);
-        $rows = [];
-
-        foreach ($borderRepository->findActive() as $border) {
-            $readings = [];
-            foreach (array_keys(BorderReading::DIRECTIONS) as $item) {
-                $readings[$item] = $readingRepository->findLatest($border, $item);
-            }
-            $rows[] = ['border' => $border, 'readings' => $readings];
-        }
-
-        usort($rows, fn (array $a, array $b) => $this->getSortKey($a['readings'][$direction]) <=> $this->getSortKey($b['readings'][$direction]));
+        $rows = $borderBoard->getRows($direction);
 
         return $this->render('border/index.html.twig', [
             'rows' => $rows,
             'direction' => $direction,
             'directions' => BorderReading::DIRECTIONS,
-            'fastest' => $this->getFastest($rows, $direction),
             'latest' => $this->getLatest($rows),
         ]);
     }
@@ -95,32 +84,13 @@ class BorderController extends AbstractController
         return BorderReading::chooseDirection($request->query->getString('sens'));
     }
 
-    private function getSortKey(?BorderReading $reading): int
-    {
-        return $reading ? $reading->getDelaySeconds() : PHP_INT_MAX;
-    }
-
-    private function getFastest(array $rows, string $direction): ?BorderReading
-    {
-        foreach ($rows as $row) {
-            $reading = $row['readings'][$direction];
-            if ($reading && $reading->isFresh()) {
-                return $reading;
-            }
-        }
-
-        return null;
-    }
-
     private function getLatest(array $rows): ?BorderReading
     {
         $latest = null;
 
-        foreach ($rows as $row) {
-            foreach ($row['readings'] as $reading) {
-                if ($reading && (!$latest || $reading->getMeasuredAt() > $latest->getMeasuredAt())) {
-                    $latest = $reading;
-                }
+        foreach ($rows as ['reading' => $reading]) {
+            if ($reading && (!$latest || $reading->getMeasuredAt() > $latest->getMeasuredAt())) {
+                $latest = $reading;
             }
         }
 

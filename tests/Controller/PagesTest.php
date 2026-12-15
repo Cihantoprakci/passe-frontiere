@@ -124,8 +124,11 @@ class PagesTest extends AppTestCase
 
         $crawler = $this->client->request('GET', '/douanes?sens=geneve');
 
-        $this->assertSame(['Perly', 'Moillesulaz'], $crawler->filter('li.box h2')->each(fn ($node) => $node->text()));
-        $this->assertSelectorTextContains('.tip', 'Perly, +2 min');
+        $this->assertSame(['Perly', 'Moillesulaz'], $crawler->filter('.border-row__name')->each(fn ($node) => $node->text()));
+        $this->assertSelectorTextContains('.border-row--fluide', 'Perly');
+        $this->assertSelectorTextContains('.border-row--fluide', 'Moins de retard');
+        $this->assertSelectorTextContains('.border-row--ralenti', '+9 min');
+        $this->assertSelectorTextNotContains('.border-row--ralenti', 'Moins de retard');
     }
 
     public function testBordersShowTheChosenDirection(): void
@@ -135,11 +138,49 @@ class PagesTest extends AppTestCase
 
         $this->client->request('GET', '/douanes?sens=france');
 
-        $this->assertSelectorTextContains('.tip', 'La plus rapide vers la France');
-        $this->assertSelectorTextContains('.tip', 'Moillesulaz, +17 min');
-        $this->assertSelectorTextContains('li.box .medium-number', '+17 min');
-        $this->assertSelectorTextContains('li.box p.muted:last-of-type', 'Vers Genève');
-        $this->assertSelectorTextContains('li.box p.muted:last-of-type', '+4 min');
+        $this->assertSelectorCount(1, '.border-row');
+        $this->assertSelectorTextContains('.border-row--bouche', '+17 min');
+        $this->assertSelectorTextContains('.border-row--bouche', 'Bouché');
+        $this->assertStringContainsString('sens=france', $this->client->getCrawler()->filter('.border-row')->attr('href'));
+    }
+
+    // Une vieille mesure, même petite, ne doit jamais passer pour une douane fluide.
+    public function testOldBorderReadingIsGreyAndLast(): void
+    {
+        $perly = $this->createBorder('Perly', 'perly');
+        $this->createReading(1, '-2 hours');
+        $this->createReading(9, 'now', $perly);
+
+        $crawler = $this->client->request('GET', '/douanes?sens=geneve');
+
+        $this->assertSame(['Perly', 'Moillesulaz'], $crawler->filter('.border-row__name')->each(fn ($node) => $node->text()));
+        $this->assertSelectorTextContains('.border-row--inconnu', 'Mesuré le');
+        $this->assertSelectorTextNotContains('.borders', '+1 min');
+        $this->assertSelectorTextNotContains('.borders', 'Moins de retard');
+    }
+
+    public function testNoBestBorderWhenDelaysAreEqual(): void
+    {
+        $perly = $this->createBorder('Perly', 'perly');
+        $this->createReading(3);
+        $this->createReading(3, 'now', $perly);
+
+        $this->client->request('GET', '/douanes?sens=geneve');
+
+        $this->assertSelectorTextNotContains('.borders', 'Moins de retard');
+    }
+
+    public function testDashboardShowsAllBordersAndMarksMine(): void
+    {
+        $perly = $this->createBorder('Perly', 'perly');
+        $this->createReading(17);
+        $this->createReading(2, 'now', $perly);
+
+        $this->client->request('GET', '/?sens=geneve');
+
+        $this->assertSelectorCount(2, '.border-row');
+        $this->assertSelectorTextContains('.border-row--bouche', 'Votre douane');
+        $this->assertSelectorTextNotContains('.border-row--fluide', 'Votre douane');
     }
 
     public function testOldReadingsWithoutDirectionAreIgnored(): void
@@ -148,7 +189,7 @@ class PagesTest extends AppTestCase
 
         $this->client->request('GET', '/douanes?sens=geneve');
         $this->assertSelectorTextNotContains('main', '+25 min');
-        $this->assertSelectorTextContains('li.box', 'Pas encore de relevé vers Genève');
+        $this->assertSelectorTextContains('.border-row--inconnu', 'Pas encore de relevé vers Genève');
 
         $this->client->request('GET', '/');
         $this->assertSelectorTextNotContains('main', '+25 min');

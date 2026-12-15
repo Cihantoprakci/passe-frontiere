@@ -73,17 +73,15 @@
 
     <section class="section section--soft">
         <div class="container grid">
+            <h2>Les douanes {{ direction == 'geneve' ? 'vers Genève' : 'vers la France' }} en ce moment</h2>
+            {{ include('partials/_borders.html.twig', {mine: border}) }}
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container grid">
             <h2>Votre trajet en détail</h2>
-            <div class="grid grid--3">
-                <article class="box">
-                    {{ source('icons/border.svg') }}
-                    <p class="small muted">Votre douane</p>
-                    <h3>{{ border.name }}</h3>
-                    {% if reading and reading.fresh %}
-                        <div>{{ include('partials/_status.html.twig', {status: reading.status, text: '+' ~ reading.delayMinutes ~ ' min'}) }}</div>
-                    {% endif %}
-                    <a href="{{ path('border_show', {slug: border.slug, sens: direction}) }}">Voir les heures creuses</a>
-                </article>
+            <div class="grid grid--2">
                 <article class="box">
                     {{ source('icons/train.svg') }}
                     <p class="small muted">Votre train</p>

@@ -8,6 +8,7 @@ use App\Entity\BorderReading;
 use App\Entity\User;
 use App\Repository\BorderReadingRepository;
 use App\Repository\BorderRepository;
+use App\Service\BorderBoard;
 use App\Service\CommuteCookie;
 use App\Service\ExchangeRateClient;
 use App\Service\TrainClient;
@@ -25,6 +26,7 @@ class DashboardController extends AbstractController
         Request $request,
         BorderRepository $borderRepository,
         BorderReadingRepository $readingRepository,
+        BorderBoard $borderBoard,
         TrainClient $trainClient,
         WeatherClient $weatherClient,
         ExchangeRateClient $exchangeRateClient,
@@ -65,6 +67,7 @@ class DashboardController extends AbstractController
             'leaveAt' => $departure > $now ? $departure : null,
             'border' => $border,
             'reading' => $reading,
+            'rows' => $borderBoard->getRows($direction),
             'train' => $train,
             'others' => array_slice($trains, 1),
             'carMinutes' => $carMinutes,

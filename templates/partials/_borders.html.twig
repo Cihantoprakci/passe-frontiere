@@ -1,0 +1,32 @@
+{# La liste des douanes en couleur. Variables : rows, direction, et mine (la douane de l'utilisateur, facultatif). #}
+<ul class="borders">
+    {% for row in rows %}
+        {% set border = row.border %}
+        {% set reading = row.reading %}
+        {% set fresh = reading and reading.fresh %}
+        <li>
+            <a class="border-row border-row--{{ fresh ? reading.status : 'inconnu' }}" href="{{ path('border_show', {slug: border.slug, sens: direction}) }}">
+                <span class="border-row__delay">
+                    {% if fresh %}<strong>+{{ reading.delayMinutes }}</strong> min{% else %}<strong aria-hidden="true">?</strong>{% endif %}
+                </span>
+                <span class="border-row__text">
+                    <span class="border-row__name">{{ border.name }}</span>
+                    {% if mine is defined and mine and mine.slug == border.slug %}<span class="border-row__tag border-row__tag--mine">Votre douane</span>{% endif %}
+                    {% if row.best %}<span class="border-row__tag">Moins de retard</span>{% endif %}
+                    <span class="border-row__detail">
+                        {% if fresh %}
+                            {{ include('partials/_status.html.twig', {status: reading.status}) }}
+                        {% elseif reading %}
+                            Mesuré le {{ reading.measuredAt|date('d/m') }} à {{ reading.measuredAt|date('G \\h i') }}
+                        {% else %}
+                            Pas encore de relevé {{ direction == 'geneve' ? 'vers Genève' : 'vers la France' }}
+                        {% endif %}
+                    </span>
+                </span>
+                {{ source('icons/chevron.svg') }}
+            </a>
+        </li>
+    {% else %}
+        <li>Aucune douane pour le moment.</li>
+    {% endfor %}
+</ul>
