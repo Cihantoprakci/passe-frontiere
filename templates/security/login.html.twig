@@ -15,6 +15,8 @@
             <p class="flash flash--error" role="alert">
                 {% if error.messageKey starts with 'Too many' %}
                     Trop d'essais. Réessayez dans 15 minutes.
+                {% elseif error.messageKey starts with 'Invalid CSRF' %}
+                    La page est restée ouverte trop longtemps. Recommencez.
                 {% elseif link_error %}
                     Ce lien n'est plus valable. Demandez-en un autre.
                 {% else %}

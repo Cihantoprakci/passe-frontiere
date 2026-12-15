@@ -14,6 +14,7 @@
             <input type="hidden" name="user" value="{{ user }}">
             <input type="hidden" name="expires" value="{{ expires }}">
             <input type="hidden" name="hash" value="{{ hash }}">
+            <input type="hidden" name="_token" value="{{ csrf_token(constant('App\\EventListener\\LoginLinkCsrfListener::TOKEN_ID')) }}">
             <div class="checkbox">
                 <input type="checkbox" id="remember_me" name="_remember_me" checked>
                 <label for="remember_me">Rester connecté sur cet appareil</label>

@@ -159,6 +159,22 @@ class AccountTest extends AppTestCase
         $this->assertResponseRedirects('/connexion');
     }
 
+    public function testAnotherSiteCannotSubmitTheLink(): void
+    {
+        $this->createUser('julie@example.com');
+        $link = $this->askLoginLink('julie@example.com');
+        parse_str(parse_url($link, PHP_URL_QUERY), $fields);
+
+        $this->client->request('POST', '/connexion/verifier', $fields);
+        $this->assertResponseRedirects('/connexion');
+        $this->client->request('GET', '/mon-compte');
+        $this->assertResponseRedirects('/connexion');
+
+        // Le lien n'a pas été consommé : il marche encore depuis notre page.
+        $this->openLoginLink($link);
+        $this->assertResponseRedirects('/mon-compte');
+    }
+
     public function testLoginLinkOnlyWorksForItsUser(): void
     {
         $this->createUser('julie@example.com');
