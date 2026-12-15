@@ -7,9 +7,6 @@
   padding-block: var(--space);
 }
 
-.section--spaced {
-  margin-top: var(--space);
-}
 
 .section--soft {
   background: var(--color-soft);

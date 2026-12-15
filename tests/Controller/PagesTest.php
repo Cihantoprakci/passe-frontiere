@@ -85,7 +85,7 @@ class PagesTest extends AppTestCase
         $this->client->request('GET', '/?sens=geneve');
 
         $this->assertSelectorTextContains('.hero__text', 'Annemasse vers Genève-Cornavin');
-        $this->assertSelectorTextContains('.box--car', '+4 min à la douane');
+        $this->assertSelectorTextContains('.hero__text .mode--car', '+4 min à Moillesulaz');
         $this->assertSelectorTextContains('nav.days [aria-current]', 'Aller');
     }
 
@@ -97,8 +97,22 @@ class PagesTest extends AppTestCase
         $this->client->request('GET', '/?sens=france');
 
         $this->assertSelectorTextContains('.hero__text', 'Genève-Cornavin vers Annemasse');
-        $this->assertSelectorTextContains('.box--car', '+17 min à la douane');
+        $this->assertSelectorTextContains('.hero__text .mode--car', '+17 min à Moillesulaz');
         $this->assertSelectorTextContains('nav.days [aria-current]', 'Retour');
+    }
+
+    // Sur téléphone, la réponse et les 2 temps tiennent dans le premier écran, une seule fois.
+    public function testFirstScreenGivesTheAnswerWithBothTimes(): void
+    {
+        $this->createReading(4);
+
+        $this->client->request('GET', '/?sens=geneve');
+
+        $this->assertSelectorTextContains('.hero__text h1', 'prenez');
+        $this->assertSelectorTextContains('.hero__text .mode--train', 'min');
+        $this->assertSelectorTextContains('.hero__text .mode--car', 'min');
+        $this->assertSelectorTextContains('.hero__text .mode--selected', 'Plus rapide');
+        $this->assertSelectorCount(1, '.mode--car');
     }
 
     public function testBordersAreSortedByDelayAndUseLatestReading(): void
