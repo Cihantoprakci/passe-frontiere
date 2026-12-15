@@ -35,6 +35,17 @@ class TrainClientTest extends TestCase
         $this->assertSame(6, $trains[0]['delay']);
     }
 
+    public function testIgnoresTramsAndBuses(): void
+    {
+        $trains = $this->createTrainClient([
+            FakeApi::connection('+5 minutes', '+40 minutes', 0, 'T'),
+            FakeApi::connection('+10 minutes', '+33 minutes'),
+        ])->getNextTrains('Annemasse');
+
+        $this->assertCount(1, $trains);
+        $this->assertSame('L1', $trains[0]['line']);
+    }
+
     public function testLimitDoesNotDependOnCache(): void
     {
         $client = $this->createTrainClient([

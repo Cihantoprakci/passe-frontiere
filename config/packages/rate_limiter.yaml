@@ -4,3 +4,16 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        place_search:
+            policy: sliding_window
+            limit: 300
+            interval: '10 minutes'
+        trip_search:
+            policy: sliding_window
+            limit: 40
+            interval: '10 minutes'
+        # Pour tout le site : le gratuit de TomTom est de 20 000 appels par mois, dont environ 9 100 pour les douanes.
+        trip_car:
+            policy: fixed_window
+            limit: 250
+            interval: '1 day'

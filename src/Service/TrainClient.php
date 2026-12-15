@@ -15,6 +15,9 @@ class TrainClient
 
     private const API_LIMIT = 8;
 
+    // Tram et bus : l'API en propose parfois pour rejoindre une autre gare.
+    private const NOT_TRAINS = ['T', 'B', 'BUS'];
+
     public function __construct(
         private HttpClientInterface $httpClient,
         private CacheInterface $cache,
@@ -71,7 +74,7 @@ class TrainClient
 
         foreach ($data['connections'] ?? [] as $connection) {
             $section = $connection['sections'][0] ?? null;
-            if (!$section || empty($section['journey'])) {
+            if (!$section || empty($section['journey']) || in_array($section['journey']['category'] ?? '', self::NOT_TRAINS, true)) {
                 continue;
             }
 

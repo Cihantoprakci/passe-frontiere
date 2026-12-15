@@ -61,6 +61,7 @@
                     </article>
                 </div>
                 <p class="small muted">Jusqu'à l'arrivée, attente du train comprise. <a href="{{ path('commute_edit') }}">Modifier mon trajet</a></p>
+                <a class="button button--secondary" href="{{ path('trip_index') }}">{{ source('icons/route.svg') }} Calculer de porte à porte</a>
             </div>
 
             {% if border.photo and border.slug != 'bardonnex' %}

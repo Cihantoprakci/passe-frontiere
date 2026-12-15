@@ -1,0 +1,495 @@
+/* Une couleur par moyen de transport, différente du vert, de l'orange et du rouge du trafic. */
+:root {
+  --color-train: #1a5dc8;
+  --color-tram: #7a3ea8;
+  --color-bus: #0b6e7d;
+  --color-boat: #3d5a80;
+  --color-walk: #4b5563;
+}
+
+.page--trip {
+  gap: 24px;
+  padding-top: 32px;
+}
+
+/* Le formulaire */
+.trip-form {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
+}
+
+.trip-form__places {
+  position: relative;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background);
+}
+
+.place {
+  position: relative;
+  display: grid;
+  padding: 10px 64px 10px 48px;
+}
+
+.place + .place {
+  border-top: 1px solid var(--color-border);
+}
+
+.place::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--color-blue);
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translateY(-50%);
+}
+
+.place--to::before {
+  background: var(--color-blue);
+}
+
+/* Le trait qui relie le départ à l'arrivée. */
+.place--from::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 11px);
+  left: 24px;
+  height: calc(100% - 22px);
+  border-left: 2px dotted var(--color-blue);
+  z-index: 1;
+}
+
+.place label {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.place input {
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.place input::placeholder {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.place input:focus {
+  outline: none;
+}
+
+.place:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-blue);
+  border-radius: var(--radius);
+}
+
+.place__locate,
+.trip-form__swap {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--color-blue);
+  cursor: pointer;
+}
+
+.place__locate[hidden],
+.trip-form__swap[hidden] {
+  display: none;
+}
+
+.place__locate {
+  top: 6px;
+  right: 10px;
+  background: none;
+}
+
+.place__locate:disabled {
+  opacity: 0.4;
+}
+
+.place__locate svg,
+.trip-form__swap svg {
+  width: 22px;
+}
+
+.trip-form__swap {
+  right: 10px;
+  bottom: 8px;
+  background: var(--color-blue-light);
+  transition: transform 0.2s ease-out;
+}
+
+.trip-form__swap:active {
+  transform: rotate(180deg);
+}
+
+.place__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -1px;
+  right: -1px;
+  z-index: 5;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgb(15 58 128 / 18%);
+}
+
+.place__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 16px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.place__option + .place__option {
+  border-top: 1px solid var(--color-soft);
+}
+
+.place__option:hover,
+.place__option[aria-selected="true"] {
+  background: var(--color-blue-light);
+}
+
+.place__kind {
+  flex-shrink: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.trip-form__when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.trip-form__when label {
+  position: relative;
+}
+
+.trip-form__when input[type="radio"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.trip-form__when label span {
+  display: block;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.trip-form__when input:checked + span {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+  color: #ffffff;
+}
+
+.trip-form__when input:focus-visible + span {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 3px;
+}
+
+.trip-form__time {
+  flex: 1 1 220px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+/* « Maintenant » : pas d'heure à choisir. */
+.trip-form__when:has(input[value="maintenant"]:checked) .trip-form__time {
+  display: none;
+}
+
+.trip-form [aria-disabled="true"] {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Les résultats */
+.page--trip .compare {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trips {
+  display: grid;
+  gap: 14px;
+  max-width: 640px;
+  scroll-margin-top: 16px;
+}
+
+.trips__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.trips__list {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.trip {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-background);
+}
+
+.trip[open] {
+  border-color: var(--color-blue);
+}
+
+.trip__summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 16px 44px 16px 16px;
+  border-radius: var(--radius);
+  list-style: none;
+  cursor: pointer;
+}
+
+.trip__summary::-webkit-details-marker {
+  display: none;
+}
+
+.trip__summary:hover {
+  background: var(--color-soft);
+}
+
+.trip__summary > svg {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: 14px;
+  width: 20px;
+  color: var(--color-muted);
+  transform: rotate(90deg);
+  transition: transform 0.2s ease-out;
+}
+
+.trip[open] .trip__summary > svg {
+  transform: rotate(-90deg);
+}
+
+.trip__tag {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--color-blue-light);
+  color: var(--color-blue-dark);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.trip__tag--best {
+  background: var(--color-blue);
+  color: #ffffff;
+}
+
+.trip__lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.trip__minutes {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.trip__minutes strong {
+  font-size: 28px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.trip__facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.page--trip .nowrap {
+  white-space: nowrap;
+}
+
+.trip__next {
+  padding: 0 16px 16px;
+}
+
+.line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--line);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.line svg {
+  width: 16px;
+}
+
+.line--train,
+.step--train {
+  --line: var(--color-train);
+}
+
+.line--tram,
+.step--tram {
+  --line: var(--color-tram);
+}
+
+.line--bus,
+.step--bus {
+  --line: var(--color-bus);
+}
+
+.line--boat,
+.step--boat {
+  --line: var(--color-boat);
+}
+
+.line--walk {
+  padding-inline: 2px;
+  background: none;
+  color: var(--color-walk);
+}
+
+/* Les étapes, le long d'un trait de la couleur de la ligne. */
+.steps {
+  padding: 4px 16px 16px 24px;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 0 0 18px 24px;
+  line-height: 1.4;
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  bottom: -6px;
+  left: 0;
+  border-left: 5px solid var(--line);
+  border-radius: 3px;
+}
+
+.step--walk::before {
+  left: 1px;
+  border-left: 3px dotted var(--color-muted);
+}
+
+.step--end {
+  padding-bottom: 0;
+}
+
+.step--end::before {
+  top: 4px;
+  bottom: auto;
+  left: -5px;
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-blue);
+}
+
+.step__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.step--walk .step__title svg {
+  width: 20px;
+  color: var(--color-muted);
+}
+
+.step__title .late {
+  color: var(--color-slow);
+}
+
+.step__stop time {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.step__detail {
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+@media (max-width: 359px) {
+  .page--trip .mode {
+    padding-inline: 10px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .page--trip {
+    grid-template-columns: 420px 1fr;
+    align-items: start;
+    gap: 24px 64px;
+    padding-top: 48px;
+  }
+
+  .page--trip > h1,
+  .page--trip > .flash {
+    grid-column: 1 / -1;
+  }
+}

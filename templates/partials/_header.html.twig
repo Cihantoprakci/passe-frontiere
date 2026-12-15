@@ -9,6 +9,7 @@
         <nav class="nav" id="menu" aria-label="Navigation principale" data-menu-target="nav">
             <ul class="nav__list">
                 <li><a href="{{ path('dashboard') }}" {% if route == 'dashboard' %}aria-current="page"{% endif %}>Tableau de bord</a></li>
+                <li><a href="{{ path('trip_index') }}" {% if route starts with 'trip' %}aria-current="page"{% endif %}>Trajet</a></li>
                 <li><a href="{{ path('border_index') }}" {% if route starts with 'border' %}aria-current="page"{% endif %}>Douanes</a></li>
                 <li><a href="{{ path('train_index') }}" {% if route == 'train_index' %}aria-current="page"{% endif %}>Trains</a></li>
                 <li><a href="{{ path('method') }}" {% if route == 'method' %}aria-current="page"{% endif %}>Méthode</a></li>

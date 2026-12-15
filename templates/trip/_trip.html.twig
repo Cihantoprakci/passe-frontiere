@@ -1,0 +1,47 @@
+{# Un trajet : le résumé toujours visible, les étapes au toucher. Variables : trip, recommended, open, isArrival. #}
+<details class="trip" {{ open ? 'open' }}>
+    <summary class="trip__summary">
+        {% if recommended or trip.earliest %}
+            <span class="trip__tag {{ recommended ? 'trip__tag--best' }}">{{ recommended ? 'Conseillé' : (isArrival ? 'Part le plus tard' : 'Arrive le premier') }}</span>
+        {% endif %}
+        <span class="trip__lines">
+            {% for leg in trip.legs %}
+                {% if leg.kind == 'walk' %}
+                    <span class="line line--walk">{{ source('icons/walk.svg') }}<span class="visually-hidden">Marche </span>{{ leg.minutes }}<span class="visually-hidden"> min</span></span>
+                {% else %}
+                    <span class="line line--{{ leg.kind }}">{{ source('icons/' ~ leg.kind ~ '.svg') }}<span class="visually-hidden">{{ leg.label }}</span><span aria-hidden="true">{{ leg.label|replace({'Tram ': '', 'Bus ': '', 'Bateau ': ''}) }}</span></span>
+                {% endif %}
+            {% endfor %}
+        </span>
+        <span class="trip__minutes"><strong>{{ trip.minutes }}</strong> min</span>
+        <span class="trip__facts">
+            <span class="nowrap">{{ trip.departure|date('G \\h i') }} → {{ trip.arrival|date('G \\h i') }}</span>
+            <span class="nowrap">{{ trip.transfers == 0 ? 'direct' : trip.transfers ~ (trip.transfers > 1 ? ' changements' : ' changement') }}</span>
+            <span class="nowrap">{{ trip.walkMinutes }} min à pied</span>
+        </span>
+        {{ source('icons/chevron.svg') }}
+    </summary>
+
+    <ol class="steps">
+        {% for leg in trip.legs %}
+            <li class="step step--{{ leg.kind }}">
+                {% if leg.kind == 'walk' %}
+                    <p class="step__title">{{ source('icons/walk.svg') }} Marchez {{ leg.minutes }} min</p>
+                    <p class="step__detail">jusqu'à {{ leg.to }}</p>
+                {% else %}
+                    <p class="step__stop"><time>{{ leg.departure|date('G \\h i') }}</time> {{ leg.from }}{% if leg.platform %}, voie {{ leg.platform }}{% endif %}</p>
+                    <p class="step__title">
+                        <span class="line line--{{ leg.kind }}">{{ source('icons/' ~ leg.kind ~ '.svg') }}{{ leg.label }}</span>
+                        {% if leg.delay > 0 %}<strong class="late">+{{ leg.delay }} min de retard</strong>{% endif %}
+                    </p>
+                    <p class="step__detail">direction {{ leg.direction }}, {{ leg.stops }} {{ leg.stops > 1 ? 'arrêts' : 'arrêt' }}</p>
+                    <p class="step__stop"><time>{{ leg.arrival|date('G \\h i') }}</time> {{ leg.to }}</p>
+                {% endif %}
+            </li>
+        {% endfor %}
+        <li class="step step--end"><p class="step__stop"><time>{{ trip.arrival|date('G \\h i') }}</time> <strong>Arrivée</strong></p></li>
+    </ol>
+    {% if trip.next %}
+        <p class="trip__next small muted">{{ isArrival ? 'Plus tôt' : 'Départs suivants' }}&nbsp;: {% for time in trip.next %}<span class="nowrap">{{ time|date('G \\h i') }}</span>{{ not loop.last ? ', ' }}{% endfor %}</p>
+    {% endif %}
+</details>

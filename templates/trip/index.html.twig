@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trajet de porte à porte | Passe-Frontière{% endblock %}
+{% block description %}Train, tram, bus, marche ou voiture : le meilleur trajet entre Annemasse, Saint-Julien et Genève, étape par étape.{% endblock %}
+
+{% block body %}
+    <div class="container page page--trip">
+        <h1>Où allez-vous&nbsp;?</h1>
+
+        <form class="trip-form" method="post" action="{{ path('trip_search') }}" data-controller="trip" data-action="trip#send">
+            <div class="trip-form__places">
+                {% for field, label in {from: 'Départ', to: 'Arrivée'} %}
+                    <div class="place place--{{ field }}" data-controller="place" data-place-url-value="{{ path('place_search') }}" data-action="focusout->place#leave">
+                        <label for="{{ field }}">{{ label }}</label>
+                        <input id="{{ field }}" name="{{ field }}" type="text" value="{{ typed[field] }}" placeholder="Adresse ou arrêt" required maxlength="100"
+                            autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="{{ field }}-list"
+                            data-place-target="input" data-trip-target="name" data-action="input->place#search focus->place#select keydown->place#move">
+                        <input type="hidden" name="{{ field }}Ref" value="{{ search ? attribute(search, field).ref }}" data-place-target="ref" data-trip-target="ref">
+                        {% if field == 'from' %}
+                            <button class="place__locate" type="button" hidden data-place-target="locate" data-action="place#locate">{{ source('icons/locate.svg') }}<span class="visually-hidden">Partir de ma position</span></button>
+                        {% endif %}
+                        <ul class="place__list" id="{{ field }}-list" role="listbox" aria-label="Propositions" hidden data-place-target="list"></ul>
+                        <p class="visually-hidden" role="status" data-place-target="status"></p>
+                    </div>
+                {% endfor %}
+                <button class="trip-form__swap" type="button" hidden data-trip-target="swap" data-action="trip#swap">{{ source('icons/swap.svg') }}<span class="visually-hidden">Inverser le départ et l'arrivée</span></button>
+            </div>
+
+            {% set mode = search ? search.mode : 'maintenant' %}
+            <fieldset class="trip-form__when">
+                <legend class="visually-hidden">Quand</legend>
+                {% for key, label in modes %}
+                    <label><input type="radio" name="mode" value="{{ key }}" {{ key == mode ? 'checked' }}><span>{{ label }}</span></label>
+                {% endfor %}
+                <input class="trip-form__time" type="datetime-local" name="time" aria-label="Date et heure" value="{{ search and mode != 'maintenant' ? search.timeValue : 'tomorrow 7:30'|date('Y-m-d\\TH:i') }}">
+            </fieldset>
+
+            <button class="button" type="submit" data-trip-target="submit">Voir les trajets</button>
+        </form>
+
+        {% if error %}<p class="flash flash--error" role="alert">{{ error }}</p>{% endif %}
+
+        {% if search and not error %}
+            {% set best = trips[0] ?? null %}
+            <section class="trips" id="trajets" aria-labelledby="trajets-titre">
+                <div class="trips__head">
+                    <h2 id="trajets-titre">
+                        {% if search.mode == 'arriver' %}Arriver avant <span class="nowrap">{{ search.time|date('G \\h i') }}</span>{% elseif search.mode == 'partir' %}Partir à <span class="nowrap">{{ search.time|date('G \\h i') }}</span>{% else %}Partir maintenant{% endif %}
+                        {% if search.mode != 'maintenant' %}<span class="muted">le {{ search.time|date('d/m') }}</span>{% endif %}
+                    </h2>
+                    <form method="post" action="{{ path('trip_clear') }}"><button class="button button--link small" type="submit">Effacer</button></form>
+                </div>
+
+                {% if best and car %}
+                    {# Maintenant ou à une heure de départ : qui arrive le premier. Heure d'arrivée fixée : qui part le plus tard. #}
+                    {% set trainWins = search.arrival ? best.departure >= car.departure : best.arrival <= car.arrival %}
+                    <div class="compare" role="group" aria-label="Comparaison transports et voiture">
+                        <article class="mode {{ trainWins ? 'mode--selected' }}">
+                            {% if trainWins %}<span class="badge">{{ search.arrival ? 'Part plus tard' : 'Arrive avant' }}</span>{% endif %}
+                            <h3 class="mode__name">{{ source('icons/train.svg') }} Transports</h3>
+                            <p class="mode__time">{{ best.minutes }}<span> min</span></p>
+                            <p class="mode__detail">{{ search.arrival ? 'départ' : 'arrivée' }} <span class="nowrap">{{ (search.arrival ? best.departure : best.arrival)|date('G \\h i') }}</span></p>
+                        </article>
+                        <article class="mode {{ not trainWins ? 'mode--selected' }}">
+                            {% if not trainWins %}<span class="badge">{{ search.arrival ? 'Part plus tard' : 'Arrive avant' }}</span>{% endif %}
+                            <h3 class="mode__name">{{ source('icons/car.svg') }} Voiture</h3>
+                            <p class="mode__time">{{ car.minutes }}<span> min</span></p>
+                            <p class="mode__detail">{{ search.arrival ? 'départ' : 'arrivée' }} <span class="nowrap">{{ (search.arrival ? car.departure : car.arrival)|date('G \\h i') }}</span></p>
+                            <div>{{ include('partials/_status.html.twig', {status: car.delay >= 15 ? 'bouche' : (car.delay >= 5 ? 'ralenti' : 'fluide'), text: '+' ~ car.delay ~ ' min trafic'}) }}</div>
+                            {% if car.border %}<p class="mode__detail">Par {{ car.border.name }}</p>{% endif %}
+                        </article>
+                    </div>
+                    <p class="small muted">Voiture&nbsp;: trafic compris, sans le temps pour se garer.</p>
+                {% elseif car %}
+                    <p class="icon-text">{{ source('icons/car.svg') }} <span>En voiture&nbsp;: <strong>{{ car.minutes }} min</strong>{% if car.border %} par {{ car.border.name }}{% endif %}, dont {{ car.delay }} min de trafic.</span></p>
+                {% elseif best %}
+                    <p class="small muted">Temps en voiture indisponible pour le moment.</p>
+                {% endif %}
+
+                {% if down %}
+                    <p class="tip tip--warning">{{ source('icons/clock.svg') }} Les horaires ne répondent pas pour le moment. Réessayez dans une minute.</p>
+                {% elseif not best %}
+                    <p class="tip">{{ source('icons/clock.svg') }} Aucun trajet en transports trouvé à cette heure-là.</p>
+                {% endif %}
+
+                <ol class="trips__list">
+                    {% for trip in trips %}
+                        <li>{{ include('trip/_trip.html.twig', {trip: trip, recommended: loop.first, open: loop.first, isArrival: search.arrival}) }}</li>
+                    {% endfor %}
+                </ol>
+
+                {% if trips %}
+                    <p class="small muted">Horaires prévus. Les retards affichés viennent des trains&nbsp;; pour les trams et les bus, la source ne les donne pas toujours. Les temps de marche sont estimés.</p>
+                {% endif %}
+            </section>
+        {% elseif not error %}
+            <p class="muted">Train, tram, bus et marche, à Genève, Annemasse, Saint-Julien et autour, comparés à la voiture avec les bouchons du moment.</p>
+        {% endif %}
+    </div>
+{% endblock %}

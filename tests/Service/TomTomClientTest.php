@@ -5,6 +5,7 @@ namespace App\Tests\Service;
 use App\Entity\Border;
 use App\Entity\BorderReading;
 use App\Service\TomTomClient;
+use App\Trip\Place;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -59,6 +60,16 @@ class TomTomClientTest extends TestCase
         $this->assertNull($client->getTravelTimes($this->createBorder(), BorderReading::TO_GENEVA));
         $this->assertCount(2, $this->urls);
         $this->assertSame('HTTP 500', $client->getLastError());
+    }
+
+    public function testTripAsksForTheArrivalTime(): void
+    {
+        $trip = $this->createClient()->getTrip(new Place('Départ', 46.1934, 6.2341), new Place('Arrivée', 46.2010, 6.1510), new \DateTimeImmutable('2026-12-16 08:30'), true);
+
+        $url = urldecode($this->urls[0]);
+        $this->assertStringContainsString('/calculateRoute/46.19340,6.23410:46.20100,6.15100/json', $url);
+        $this->assertStringContainsString('arriveAt=2026-12-16T08:30:00', $url);
+        $this->assertSame(['travel' => 600, 'freeFlow' => 360, 'points' => []], $trip);
     }
 
     public function testReturnsNullWithoutKey(): void

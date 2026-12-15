@@ -4,6 +4,7 @@ namespace App\Service;
 
 use App\Entity\Border;
 use App\Entity\BorderReading;
+use App\Trip\Place;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -38,6 +39,38 @@ class TomTomClient
 
     public function getTravelTimes(Border $border, string $direction): ?array
     {
+        $route = $this->getRoute($this->getLocations($border, $direction), ['routeRepresentation' => 'summaryOnly']);
+
+        return $route ? [
+            'travel' => (int) $route['summary']['travelTimeInSeconds'],
+            'freeFlow' => (int) $route['summary']['noTrafficTravelTimeInSeconds'],
+            'length' => (int) ($route['summary']['lengthInMeters'] ?? 0),
+        ] : null;
+    }
+
+    /**
+     * Le trajet en voiture d'un lieu à l'autre, avec le trafic, par la douane que TomTom choisit.
+     *
+     * @return array{travel: int, freeFlow: int, points: list<array{float, float}>}|null
+     */
+    public function getTrip(Place $from, Place $to, ?\DateTimeImmutable $time = null, bool $isArrival = false): ?array
+    {
+        $query = [];
+        if ($time) {
+            $query[$isArrival ? 'arriveAt' : 'departAt'] = $time->format(\DateTimeInterface::ATOM);
+        }
+
+        $route = $this->getRoute($this->point($from->lat, $from->lng) . ':' . $this->point($to->lat, $to->lng), $query);
+
+        return $route ? [
+            'travel' => (int) $route['summary']['travelTimeInSeconds'],
+            'freeFlow' => (int) $route['summary']['noTrafficTravelTimeInSeconds'],
+            'points' => array_map(fn (array $point) => [$point['latitude'], $point['longitude']], $route['legs'][0]['points'] ?? []),
+        ] : null;
+    }
+
+    private function getRoute(string $locations, array $query): ?array
+    {
         $this->lastError = null;
         if (!$this->hasKey()) {
             $this->lastError = 'pas de clé';
@@ -50,27 +83,26 @@ class TomTomClient
                 sleep($this->retryDelaySeconds);
             }
 
-            $times = $this->requestTravelTimes($border, $direction);
-            if ($times) {
+            $route = $this->requestRoute($locations, $query);
+            if ($route) {
                 $this->lastError = null;
 
-                return $times;
+                return $route;
             }
         }
 
         return null;
     }
 
-    private function requestTravelTimes(Border $border, string $direction): ?array
+    private function requestRoute(string $locations, array $query): ?array
     {
         try {
-            $response = $this->httpClient->request('GET', 'https://api.tomtom.com/routing/1/calculateRoute/' . $this->getLocations($border, $direction) . '/json', [
-                'query' => [
+            $response = $this->httpClient->request('GET', 'https://api.tomtom.com/routing/1/calculateRoute/' . $locations . '/json', [
+                'query' => $query + [
                     'key' => $this->tomtomApiKey,
                     'traffic' => 'true',
                     'computeTravelTimeFor' => 'all',
                     'travelMode' => 'car',
-                    'routeRepresentation' => 'summaryOnly',
                 ],
             ]);
             $data = $response->toArray();
@@ -88,18 +120,14 @@ class TomTomClient
             return null;
         }
 
-        $summary = $data['routes'][0]['summary'] ?? null;
-        if (!$summary) {
+        $route = $data['routes'][0] ?? null;
+        if (!isset($route['summary'])) {
             $this->lastError = 'aucun trajet';
 
             return null;
         }
 
-        return [
-            'travel' => (int) $summary['travelTimeInSeconds'],
-            'freeFlow' => (int) $summary['noTrafficTravelTimeInSeconds'],
-            'length' => (int) ($summary['lengthInMeters'] ?? 0),
-        ];
+        return $route;
     }
 
     private function getLocations(Border $border, string $direction): string

@@ -12,6 +12,7 @@ Site en ligne : https://passe-frontiere.ctdigitalweb.com
 - Les 6 douanes du Genevois avec leur retard actuel, dans les 2 sens
 - Fiche de chaque douane avec le retard moyen heure par heure sur les 5 dernières semaines, dans les 2 sens
 - Prochains trains entre Genève-Cornavin et 5 gares, à l'aller et au retour
+- Trajet de porte à porte : les meilleurs trajets en train, tram, bus et marche entre deux adresses ou arrêts, étape par étape, comparés à la voiture avec le trafic et la douane
 - Trajet habituel (gare, douane, heure de départ) choisi sans compte, gardé dans le navigateur ; repris dans le compte à l'inscription
 - Compte utilisateur : alertes par e-mail quand une douane bouchonne
 - Adresse e-mail confirmée par un lien avant tout envoi d'alerte, mot de passe oublié
@@ -42,8 +43,10 @@ php bin/console app:check-routes
 
 | Donnée | Source |
 | --- | --- |
-| Horaires des trains | [transport.opendata.ch](https://transport.opendata.ch) |
-| Trafic aux douanes | [TomTom Routing API](https://developer.tomtom.com) |
+| Horaires des trains, trams et bus, recherche d'arrêts | [transport.opendata.ch](https://transport.opendata.ch) |
+| Trafic aux douanes, trajet en voiture | [TomTom Routing API](https://developer.tomtom.com) |
+| Adresses en France | [Géoplateforme de l'IGN](https://geoservices.ign.fr) |
+| Adresses en Suisse | [geo.admin.ch](https://api3.geo.admin.ch) |
 | Météo | [Open-Meteo](https://open-meteo.com) |
 | Taux euro / franc | [Frankfurter](https://frankfurter.dev) |
 

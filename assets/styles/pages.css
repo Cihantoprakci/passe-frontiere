@@ -66,6 +66,7 @@
   left: 14px;
   padding: 2px 10px;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .mode__name {

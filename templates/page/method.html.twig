@@ -60,6 +60,13 @@
             <p>Un relevé de plus de 75 minutes n'est plus utilisé dans le calcul.</p>
         </section>
 
+        <section class="stack">
+            <h2>Comment on choisit le trajet conseillé</h2>
+            <p>La page <a href="{{ path('trip_index') }}">Trajet</a> cherche les trains, trams et bus depuis les arrêts proches, ajoute la marche, puis garde le trajet qui arrive le plus tôt (ou qui part le plus tard, si vous fixez l'heure d'arrivée).</p>
+            <p>Un changement doit faire gagner au moins 2 minutes, et marcher compte un peu plus que rester assis. La marche est estimée à 4,5 km/h.</p>
+            <p>La voiture est calculée de porte à porte avec le trafic. Le temps pour se garer n'est pas compté.</p>
+        </section>
+
         <div class="tip tip--warning">
             {{ source('icons/bell.svg') }}
             <p><strong>Ce que la mesure ne voit pas</strong><br>Un contrôle surprise ou un accident très récent peut ralentir le passage avant que le trafic ne le montre. Le retard compte aussi les ralentissements dans les communes autour de la douane. Le chiffre reste une estimation.</p>
