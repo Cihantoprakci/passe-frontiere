@@ -63,7 +63,6 @@ class CommuteTest extends AppTestCase
         $this->client->request('GET', '/inscription');
         $this->client->submitForm('Créer mon compte', [
             'registration[email]' => 'sami@example.com',
-            'registration[plainPassword]' => self::PASSWORD,
             'registration[agreePrivacy]' => true,
         ], 'POST', ['HTTP_ORIGIN' => 'http://localhost']);
 

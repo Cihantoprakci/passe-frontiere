@@ -19,7 +19,6 @@ class AccountTest extends AppTestCase
         $this->client->request('GET', '/inscription');
         $this->client->submitForm('Créer mon compte', [
             'registration[email]' => 'julie@example.com',
-            'registration[plainPassword]' => self::PASSWORD,
             'registration[agreePrivacy]' => true,
         ], 'POST', ['HTTP_ORIGIN' => 'http://localhost']);
 
@@ -135,6 +134,89 @@ class AccountTest extends AppTestCase
         $this->assertSelectorTextContains('h1', 'Mon compte');
     }
 
+    public function testLoginLinkWorksOnceAndRemembersTheDevice(): void
+    {
+        $this->createUser('julie@example.com');
+        $link = $this->askLoginLink('julie@example.com');
+
+        $this->openLoginLink($link);
+        $this->assertResponseRedirects('/mon-compte');
+        $this->assertBrowserHasCookie('REMEMBERME');
+
+        $this->client->getCookieJar()->clear();
+        $this->openLoginLink($link);
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.flash--error', 'Ce lien n\'est plus valable');
+    }
+
+    public function testOpeningTheLinkDoesNotLogInByItself(): void
+    {
+        $this->createUser('julie@example.com');
+        $this->client->request('GET', $this->askLoginLink('julie@example.com'));
+        $this->assertSelectorTextContains('.page', 'julie@example.com');
+
+        $this->client->request('GET', '/mon-compte');
+        $this->assertResponseRedirects('/connexion');
+    }
+
+    public function testLoginLinkOnlyWorksForItsUser(): void
+    {
+        $this->createUser('julie@example.com');
+        $this->createUser('thomas@example.com');
+        $link = $this->askLoginLink('julie@example.com');
+
+        $this->openLoginLink(str_replace('julie', 'thomas', $link));
+
+        $this->assertResponseRedirects('/connexion');
+    }
+
+    public function testLoginLinkConfirmsTheAddressAndDropsTheFormerPassword(): void
+    {
+        $this->createUser('julie@example.com', false);
+
+        $this->openLoginLink($this->askLoginLink('julie@example.com'));
+        $this->client->followRedirect();
+
+        $this->assertSelectorTextContains('h1', 'Mon compte');
+        $this->assertTrue($this->findUser('julie@example.com')->isVerified());
+
+        $this->client->getCookieJar()->clear();
+        $this->login('julie@example.com', self::PASSWORD);
+        $this->assertSelectorTextContains('.flash--error', 'mot de passe incorrect');
+    }
+
+    public function testLoginLinkKeepsThePasswordOfAConfirmedAccount(): void
+    {
+        $this->createUser('julie@example.com');
+        $this->openLoginLink($this->askLoginLink('julie@example.com'));
+
+        $this->client->getCookieJar()->clear();
+        $this->login('julie@example.com', self::PASSWORD);
+        $this->assertSelectorTextContains('h1', 'Mon compte');
+    }
+
+    public function testLoginLinkDoesNotRevealAccounts(): void
+    {
+        $this->requestLoginLink('personne@example.com');
+
+        $this->assertEmailCount(0);
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.flash', 'Si un compte existe');
+    }
+
+    public function testLoginLinksAreLimitedForOneAddress(): void
+    {
+        $this->createUser('julie@example.com');
+
+        for ($i = 1; $i <= 5; $i++) {
+            $this->requestLoginLink('julie@example.com', '10.0.0.' . $i);
+            $this->assertEmailCount(1);
+        }
+
+        $this->requestLoginLink('Julie@example.com', '10.0.0.6');
+        $this->assertEmailCount(0);
+    }
+
     public function testForgotPasswordDoesNotRevealAccounts(): void
     {
         $this->client->request('GET', '/mot-de-passe/oublie');
@@ -142,6 +224,27 @@ class AccountTest extends AppTestCase
 
         $this->assertEmailCount(0);
         $this->assertResponseRedirects('/connexion');
+    }
+
+    private function requestLoginLink(string $email, string $ip = '127.0.0.1'): void
+    {
+        $this->client->request('GET', '/connexion');
+        $this->client->submitForm('Recevoir un lien de connexion', ['email' => $email], 'POST', ['HTTP_ORIGIN' => 'http://localhost', 'REMOTE_ADDR' => $ip]);
+        $this->assertResponseRedirects('/connexion');
+    }
+
+    private function askLoginLink(string $email): string
+    {
+        $this->requestLoginLink($email);
+        $this->assertEmailCount(1);
+
+        return $this->getLink();
+    }
+
+    private function openLoginLink(string $link): void
+    {
+        $this->client->request('GET', $link);
+        $this->client->submitForm('Me connecter');
     }
 
     private function login(string $email, string $password): void

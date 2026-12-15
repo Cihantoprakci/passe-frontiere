@@ -2,43 +2,61 @@
 
 {% block title %}Connexion | Passe-Frontière{% endblock %}
 
+{% set link_error = error and error.messageKey starts with 'Invalid or expired' %}
+
 {% block body %}
     <div class="container page narrow">
         <div class="stack">
             <h1>Connexion</h1>
-            <p class="muted">Retrouvez votre trajet et vos alertes.</p>
+            <p class="muted">Pas besoin de mot de passe&nbsp;: vous recevez un lien par e-mail.</p>
         </div>
 
         {% if error %}
             <p class="flash flash--error" role="alert">
                 {% if error.messageKey starts with 'Too many' %}
                     Trop d'essais. Réessayez dans 15 minutes.
+                {% elseif link_error %}
+                    Ce lien n'est plus valable. Demandez-en un autre.
                 {% else %}
                     Adresse e-mail ou mot de passe incorrect.
                 {% endif %}
             </p>
         {% endif %}
 
-        <form class="form" method="post" action="{{ path('app_login') }}">
+        <form class="form" method="post" action="{{ path('app_login_link') }}">
             <div>
                 <label for="email">Adresse e-mail</label>
-                <input type="email" id="email" name="email" value="{{ last_email }}" autocomplete="email" required autofocus>
+                <input type="email" id="email" name="email" value="{{ last_email }}" autocomplete="email" required>
             </div>
+            <input type="hidden" name="_token" value="{{ csrf_token('login-link') }}">
             <div>
-                <label for="password">Mot de passe</label>
-                <input type="password" id="password" name="password" autocomplete="current-password" required>
-            </div>
-            <div class="checkbox">
-                <input type="checkbox" id="remember_me" name="_remember_me">
-                <label for="remember_me">Rester connecté sur cet appareil</label>
-            </div>
-            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-            <div>
-                <button class="button" type="submit">Se connecter</button>
+                <button class="button" type="submit">Recevoir un lien de connexion</button>
             </div>
         </form>
 
-        <p><a href="{{ path('app_forgot_password') }}">Mot de passe oublié&nbsp;?</a></p>
         <p>Pas encore de compte&nbsp;? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+
+        <details class="more" {{ error and not link_error ? 'open' }}>
+            <summary>Se connecter avec un mot de passe</summary>
+            <form class="form" method="post" action="{{ path('app_login') }}">
+                <div>
+                    <label for="password_email">Adresse e-mail</label>
+                    <input type="email" id="password_email" name="email" value="{{ last_email }}" autocomplete="username" required>
+                </div>
+                <div>
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <div class="checkbox">
+                    <input type="checkbox" id="remember_me" name="_remember_me">
+                    <label for="remember_me">Rester connecté sur cet appareil</label>
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                <div>
+                    <button class="button button--secondary" type="submit">Se connecter</button>
+                </div>
+                <p><a href="{{ path('app_forgot_password') }}">Mot de passe oublié&nbsp;?</a></p>
+            </form>
+        </details>
     </div>
 {% endblock %}

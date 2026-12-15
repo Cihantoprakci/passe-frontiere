@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\UrlHelper;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 
 class AccountMailer
 {
@@ -18,6 +19,7 @@ class AccountMailer
         private UrlGeneratorInterface $urlGenerator,
         private UrlHelper $urlHelper,
         private UriSigner $uriSigner,
+        private LoginLinkHandlerInterface $loginLinkHandler,
         private LoggerInterface $logger,
         private string $mailerFrom,
     ) {
@@ -28,6 +30,13 @@ class AccountMailer
         $link = $this->createLink('app_confirm', ['id' => $user->getId()], '+1 day');
 
         return $this->send($user, 'Confirmez votre adresse e-mail', 'emails/confirmation.html.twig', $link);
+    }
+
+    public function sendLoginLink(User $user): bool
+    {
+        $link = $this->loginLinkHandler->createLoginLink($user)->getUrl();
+
+        return $this->send($user, 'Votre lien de connexion', 'emails/login.html.twig', $link);
     }
 
     public function sendPasswordReset(User $user): bool

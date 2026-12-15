@@ -15,7 +15,8 @@ Site en ligne : https://passe-frontiere.ctdigitalweb.com
 - Trajet de porte à porte : les meilleurs trajets en train, tram, bus et marche entre deux adresses ou arrêts, étape par étape, comparés à la voiture avec le trafic et la douane
 - Trajet habituel (gare, douane, heure de départ) choisi sans compte, gardé dans le navigateur ; repris dans le compte à l'inscription
 - Compte utilisateur : alertes par e-mail quand une douane bouchonne
-- Adresse e-mail confirmée par un lien avant tout envoi d'alerte, mot de passe oublié
+- Connexion par un lien reçu par e-mail (15 minutes, une seule fois), ou par mot de passe pour ceux qui en ont choisi un
+- Adresse e-mail confirmée par un lien avant tout envoi d'alerte
 - Application installable sur téléphone (manifest et service worker)
 
 ## Comment le retard est calculé
@@ -129,7 +130,7 @@ Chaque appel enregistre un relevé par douane et par sens à mesurer à ce momen
 
 ## Mise en ligne
 
-Le site est hébergé chez IONOS (hébergement mutualisé, PHP 8.4, MariaDB). Le sous-domaine pointe sur le dossier `public`.
+Le site est hébergé chez IONOS (hébergement mutualisé, PHP 8.4, MariaDB). Son adresse est fixée dans `trusted_hosts` (`config/packages/framework.yaml`) : à changer si le domaine change. Le sous-domaine pointe sur le dossier `public`.
 
 Première installation sur le serveur :
 

@@ -8,13 +8,13 @@ use App\Form\RegistrationType;
 use App\Repository\UserRepository;
 use App\Service\AccountMailer;
 use App\Service\CommuteCookie;
+use App\Service\RandomPassword;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -23,7 +23,7 @@ class RegistrationController extends AbstractController
     #[Route('/inscription', name: 'app_register')]
     public function register(
         Request $request,
-        UserPasswordHasherInterface $passwordHasher,
+        RandomPassword $randomPassword,
         EntityManagerInterface $entityManager,
         Security $security,
         AccountMailer $accountMailer,
@@ -45,8 +45,7 @@ class RegistrationController extends AbstractController
                 return $this->render('security/register.html.twig', ['form' => $form]);
             }
 
-            $plainPassword = $form->get('plainPassword')->getData();
-            $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+            $randomPassword->set($user);
             // Le trajet choisi avant l'inscription, sur cet appareil, passe dans le compte.
             $user->setCommute($commuteCookie->read($request) ?? new Commute());
 

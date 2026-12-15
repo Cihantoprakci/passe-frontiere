@@ -13,6 +13,11 @@ framework:
     #esi: true
     #fragments: true
 
+# Les liens des e-mails reprennent l'adresse de la requête : on refuse toute autre adresse que celle du site.
+when@prod:
+    framework:
+        trusted_hosts: ['^passe-frontiere\.ctdigitalweb\.com$']
+
 when@test:
     framework:
         test: true

@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion | Passe-Frontière{% endblock %}
+
+{# Le bouton évite que l'aperçu du lien par une messagerie n'utilise le lien à la place de la personne. #}
+{% block body %}
+    <div class="container page narrow">
+        <div class="stack">
+            <h1>Plus qu'une étape</h1>
+            <p class="muted">Vous allez vous connecter avec {{ user }}.</p>
+        </div>
+
+        <form class="form" method="post" action="{{ path('app_login_check') }}">
+            <input type="hidden" name="user" value="{{ user }}">
+            <input type="hidden" name="expires" value="{{ expires }}">
+            <input type="hidden" name="hash" value="{{ hash }}">
+            <div class="checkbox">
+                <input type="checkbox" id="remember_me" name="_remember_me" checked>
+                <label for="remember_me">Rester connecté sur cet appareil</label>
+            </div>
+            <div>
+                <button class="button" type="submit">Me connecter</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

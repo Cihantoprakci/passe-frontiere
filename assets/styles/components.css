@@ -456,3 +456,15 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* Une option secondaire, repliée. */
+.more summary {
+  padding: 12px 0;
+  color: var(--color-blue);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more[open] summary {
+  margin-bottom: 12px;
+}
