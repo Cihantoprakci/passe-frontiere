@@ -36,7 +36,7 @@ php bin/console app:check-routes
 ## Le design
 
 - L'arche jaune vient de la douane de Bardonnex : elle est dans le logo, sur la course de l'accueil et devant chaque file.
-- Le décor montre les vraies montagnes vues de la rade de Genève (Salève, Môle, Mont-Blanc), en 4 images : aube, jour, soir et nuit (`assets/images/paysage-*.webp`). Elles n'ont pas de ciel : il est peint en CSS, et le soleil se lève derrière. L'arche est en 2 plans (`arche-fond` et `arche-devant`) pour que le train passe dedans. Le jet d'eau est dessiné goutte à goutte (`assets/controllers/jet_controller.js`). La lumière suit le lever et le coucher du soleil (`src/Twig/SkyExtension.php`), et la pluie ou la neige tombent quand la météo l'annonce.
+- Le décor montre les vraies montagnes vues de la rade de Genève (Salève, Môle, Mont-Blanc), en 4 images : aube, jour, soir et nuit (`assets/images/paysage-*.webp`). Elles n'ont pas de ciel : il est peint en CSS, et le soleil se lève derrière. L'arche est en 2 plans (`arche-fond` et `arche-devant`) pour que le train passe dedans. Le jet d'eau est une image que le vent étire, avec des gouttes qui montent et retombent (`assets/controllers/jet_controller.js`). La lumière suit le lever et le coucher du soleil (`src/Twig/SkyExtension.php`), et la pluie ou la neige tombent quand la météo l'annonce.
 - La course de l'accueil utilise les vrais temps : le train attend son départ, la voiture attend à la douane, et tout s'arrête quand le premier arrive.
 - Une petite voiture dans une file vaut une minute de retard, 20 au plus.
 - Mode sombre automatique, et aucune animation si le téléphone demande de les réduire.
@@ -186,7 +186,7 @@ Ils couvrent les pages, le conseil train/voiture, le relevé, les alertes, la co
 - Icônes : [Lucide](https://lucide.dev)
 - Police : Mona Sans, GitHub
 - Carte (frontière et lac) : contributeurs OpenStreetMap
-- Décors, train, voitures, arche et nuages : images générées avec Gemini, puis détourées. Le contour des montagnes suit le relief de l'IGN (RGE ALTI)
+- Décors, train, voitures, arche, nuages et jet d'eau : images générées avec Gemini, puis détourées. Le contour des montagnes suit le relief de l'IGN (RGE ALTI)
 
 ## Auteur
 

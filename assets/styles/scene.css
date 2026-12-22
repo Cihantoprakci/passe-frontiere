@@ -169,8 +169,8 @@
   position: absolute;
   bottom: calc(var(--shore) - 10px);
   left: 7%;
-  width: calc(var(--zone) * 0.55);
-  height: calc(var(--zone) * 0.76);
+  height: calc(var(--zone) * 0.84);
+  aspect-ratio: 0.34;
 }
 
 .scene__weather {

@@ -9,6 +9,6 @@
     <div class="scene__cloud scene__cloud--one"></div>
     <div class="scene__cloud scene__cloud--two"></div>
     <div class="scene__cloud scene__cloud--three"></div>
-    <canvas class="scene__jet" data-controller="jet"></canvas>
+    <canvas class="scene__jet" data-controller="jet" data-jet-image-value="{{ asset('images/jet-eau.webp') }}"></canvas>
     {% if weather is defined and weather and weather.falling|default(false) %}<canvas class="scene__weather" data-controller="weather" data-weather-kind-value="{{ weather.falling }}"></canvas>{% endif %}
 </div>
