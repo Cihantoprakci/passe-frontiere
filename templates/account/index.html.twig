@@ -2,13 +2,19 @@
 
 {% block title %}Mon compte | Passe-Frontière{% endblock %}
 
+{% block hero %}
+    <section class="band">
+        <div class="container">
+            <div>
+            <h1>Mon compte</h1>
+            <p>Connecté avec {{ user.email }}. <a href="{{ path('app_logout') }}">Se déconnecter</a></p>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
 {% block body %}
     <div class="container page">
-        <div class="stack">
-            <h1>Mon compte</h1>
-            <p class="muted">Connecté avec {{ user.email }}. <a href="{{ path('app_logout') }}">Se déconnecter</a></p>
-        </div>
-
         {% if not user.verified %}
             <section class="tip tip--warning">
                 {{ source('icons/bell.svg') }}
@@ -23,7 +29,7 @@
         {% endif %}
 
         <section class="box">
-            <h2 class="title-icon">{{ source('icons/route.svg') }} Mon trajet</h2>
+            <h2>Mon trajet</h2>
             {{ form_start(commuteForm, {attr: {class: 'form narrow', novalidate: 'novalidate'}}) }}
                 {{ form_row(commuteForm.stationFrom) }}
                 {{ form_row(commuteForm.border) }}
@@ -35,7 +41,7 @@
         </section>
 
         <section class="box">
-            <h2 class="title-icon">{{ source('icons/bell.svg') }} Mes alertes</h2>
+            <h2>Mes alertes</h2>
             <p class="muted">Un e-mail est envoyé si le retard dépasse votre seuil pendant le créneau choisi, une fois par heure au maximum.</p>
 
             {% if not user.hasAlertsConsent %}
@@ -83,7 +89,7 @@
         </section>
 
         <section class="box">
-            <h2 class="title-icon">{{ source('icons/clock.svg') }} Mes données</h2>
+            <h2>Mes données</h2>
             <form method="post" action="{{ path('account_consent') }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('consent') }}">
                 <p>

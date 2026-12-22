@@ -2,17 +2,23 @@
 
 {% block title %}Mon trajet | Passe-Frontière{% endblock %}
 
+{% block hero %}
+    <section class="band">
+        <div class="container">
+            <div>
+            <h1>Mon trajet</h1>
+            {% if hasAccount %}
+            <p>Votre trajet est enregistré dans votre compte.</p>
+            {% else %}
+            <p>Pas besoin de compte&nbsp;: votre choix est gardé sur cet appareil.</p>
+            {% endif %}
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
 {% block body %}
     <div class="container page">
-        <div class="stack">
-            <h1 class="title-icon">{{ source('icons/route.svg') }} Mon trajet</h1>
-            {% if hasAccount %}
-                <p class="muted">Votre trajet est enregistré dans votre compte.</p>
-            {% else %}
-                <p class="muted">Pas besoin de compte&nbsp;: votre choix est gardé sur cet appareil.</p>
-            {% endif %}
-        </div>
-
         {{ form_start(form, {attr: {class: 'form narrow', novalidate: 'novalidate'}}) }}
             {{ form_row(form.stationFrom) }}
             {{ form_row(form.border) }}

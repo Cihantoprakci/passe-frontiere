@@ -4,13 +4,22 @@
 
 {% set link_error = error and error.messageKey starts with 'Invalid or expired' %}
 
-{% block body %}
-    <div class="container page narrow">
-        <div class="stack">
-            <h1>Connexion</h1>
-            <p class="muted">Pas besoin de mot de passe&nbsp;: vous recevez un lien par e-mail.</p>
-        </div>
+{% block body_class %}has-scene{% endblock %}
 
+{% block hero %}
+    {% set sky = sky() %}
+    <section class="banner sky sky--{{ sky.moment }}" style="--sun-x: {{ sky.x }}%; --sun-y: {{ sky.y }}%">
+        {{ include('partials/_scene.html.twig') }}
+        <div class="container banner__text">
+            <h1>Connexion</h1>
+            <p>Pas besoin de mot de passe&nbsp;: vous recevez un lien par e-mail.</p>
+        </div>
+    </section>
+{% endblock %}
+
+{% block body %}
+    <div class="container page">
+        <div class="narrow page__form">
         {% if error %}
             <p class="flash flash--error" role="alert">
                 {% if error.messageKey starts with 'Too many' %}
@@ -36,7 +45,7 @@
             </div>
         </form>
 
-        <p>Pas encore de compte&nbsp;? <a href="{{ path('app_register') }}">Créer un compte</a></p>
+        <p>Pas encore de compte&nbsp;? <a class="nowrap" href="{{ path('app_register') }}">Créer un compte</a></p>
 
         <details class="more" {{ error and not link_error ? 'open' }}>
             <summary>Se connecter avec un mot de passe</summary>
@@ -60,5 +69,6 @@
                 <p><a href="{{ path('app_forgot_password') }}">Mot de passe oublié&nbsp;?</a></p>
             </form>
         </details>
+        </div>
     </div>
 {% endblock %}

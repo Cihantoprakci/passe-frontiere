@@ -2,84 +2,83 @@
 
 {% block title %}Douane de {{ border.name }} | Passe-Frontière{% endblock %}
 
+{% block hero %}
+    {% set fresh = reading and reading.fresh %}
+    <section class="band band--gate">
+        <div class="container">
+            <a class="back" href="{{ path('border_index', {sens: direction}) }}">{{ source('icons/chevron.svg') }} Toutes les douanes</a>
+            <div class="band__head">
+                <div>
+                    <h1>Douane de {{ border.name }}</h1>
+                    <p>{{ border.road }}, entre {{ border.frenchSide }} et {{ border.swissSide }}</p>
+                </div>
+                <nav class="days" aria-label="Choisir le sens">
+                    {% for key, label in directions %}
+                        <a href="{{ path('border_show', {slug: border.slug, sens: key, jour: day}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label|slice(0, 1)|upper ~ label|slice(1) }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
+            <div class="gate">
+                <div class="gate__now">
+                    {% if reading %}
+                        <p class="gate__label">{{ fresh ? 'Retard maintenant' : 'Dernier retard mesuré' }}</p>
+                        <p class="gate__delay">+{{ reading.delayMinutes }}<span> min</span></p>
+                        {{ include('partials/_status.html.twig', {status: reading.status}) }}
+                    {% else %}
+                        <p class="gate__label">Pas encore de relevé {{ directions[direction] }}.</p>
+                    {% endif %}
+                </div>
+                {{ include('partials/_queue.html.twig', {minutes: reading ? reading.delayMinutes : 0}) }}
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
 {% block body %}
     <div class="container page">
-        <nav class="breadcrumb" aria-label="Fil d'Ariane">
-            <a href="{{ path('border_index') }}">Douanes</a>
-            {{ source('icons/chevron.svg') }}
-            <span class="muted">{{ border.name }}</span>
-        </nav>
-
-        <div class="stack">
-            <h1 class="title-icon">{{ source('icons/border.svg') }} Douane de {{ border.name }}</h1>
-            <p class="muted">{{ border.road }}, entre {{ border.frenchSide }} et {{ border.swissSide }}</p>
-        </div>
-
-        <nav class="days" aria-label="Choisir le sens">
-            {% for key, label in directions %}
-                <a href="{{ path('border_show', {slug: border.slug, sens: key, jour: day}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label|slice(0, 1)|upper ~ label|slice(1) }}</a>
-            {% endfor %}
-        </nav>
-
-        {% if border.photo %}
-            <img class="photo border-photo" src="{{ asset('images/' ~ border.photo) }}" srcset="{{ asset('images/' ~ border.photo|replace({'.webp': '-640.webp'})) }} 640w, {{ asset('images/' ~ border.photo) }} 1200w" sizes="(min-width: 1430px) 1200px, 84vw" fetchpriority="high" alt="Le poste de douane de {{ border.name }}" width="1200" height="400">
-        {% endif %}
-
-        <div class="grid grid--2">
-            <div class="box box--soft">
-                <p class="icon-text small"><span>{{ source('icons/car.svg') }}</span> {{ reading and not reading.fresh ? 'Dernier retard mesuré' : 'Retard maintenant' }}</p>
-                {% if reading %}
-                    <p class="icon-text">
-                        <span class="big-number">+{{ reading.delayMinutes }} min</span>
-                        {{ include('partials/_status.html.twig', {status: reading.status}) }}
-                    </p>
-                    {{ include('partials/_measured.html.twig') }}
-                {% else %}
-                    <p>Pas encore de relevé {{ directions[direction] }}.</p>
-                {% endif %}
+        <section class="chart-box">
+            <div class="section__head">
+                <h2>À quelle heure passer {{ directions[direction] }}&nbsp;?</h2>
+                {% if reading %}{{ include('partials/_measured.html.twig') }}{% endif %}
             </div>
-            <div class="box box--soft">
-                <p class="icon-text small"><span>{{ source('icons/clock.svg') }}</span> Meilleure heure {{ bestMoment }}</p>
-                {% if bestHour is null %}
-                    <p>Pas encore assez de relevés.</p>
-                {% else %}
-                    <p class="big-number big-number--blue">Vers {{ bestHour }} h</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <section class="box chart-box">
-            <h2>À quelle heure passer {{ directions[direction] }}&nbsp;?</h2>
             <nav class="days" aria-label="Choisir le jour">
                 {% for number, name in days %}
-                    <a href="{{ path('border_show', {slug: border.slug, sens: direction, jour: number}) }}" {% if number == day %}aria-current="true"{% endif %}>{{ name|capitalize }}</a>
+                    <a href="{{ path('border_show', {slug: border.slug, sens: direction, jour: number}) }}" {% if number == day %}aria-current="true"{% endif %}><span class="days__long">{{ name|capitalize }}</span><span class="days__short" aria-hidden="true">{{ name|slice(0, 3)|capitalize }}</span></a>
                 {% endfor %}
             </nav>
 
             {% if not hasData %}
                 <p>Pas encore assez de relevés pour ce jour.</p>
             {% else %}
-                <p>
+                <p class="lead">
                     {% if busyRanges is empty %}
                         Le {{ days[day] }}, le retard reste sous {{ busyMinutes }} minutes toute la journée.
                     {% else %}
                         Le {{ days[day] }}, évitez
-                        {% for range in busyRanges %}{{ range[0] }} h à {{ range[1] }} h{{ not loop.last ? ' et ' }}{% endfor %}&nbsp;: le retard atteint {{ busyMinutes }} minutes ou plus.
+                        {% for range in busyRanges %}<strong>{{ range[0] }} h à {{ range[1] }} h</strong>{{ not loop.last ? ' et ' }}{% endfor %}&nbsp;: le retard atteint {{ busyMinutes }} minutes ou plus.
+                    {% endif %}
+                    {% if best and worst and worst[1]|round > best[1]|round %}
+                        {{ bestMoment|capitalize }}, passez vers <strong>{{ best[0] }} h</strong> (+{{ best[1]|round }} min) plutôt que vers {{ worst[0] }} h (+{{ worst[1]|round }} min).
                     {% endif %}
                 </p>
-                <div class="chart">
-                    {{ render_chart(chart, {'role': 'img', 'aria-label': 'Retard moyen par heure le ' ~ days[day] ~ ', ' ~ directions[direction]}) }}
-                </div>
-                <p class="small muted">Moyenne des 5 dernières semaines. Barres foncées&nbsp;: {{ busyMinutes }} minutes ou plus.</p>
+                {{ include('partials/_hours.html.twig', {now: isToday ? 'now'|date('G') : null, label: 'Retard moyen par heure le ' ~ days[day] ~ ', ' ~ directions[direction]}) }}
+                <p class="small muted">Retard moyen en minutes, heure par heure, sur les 5 dernières semaines.</p>
             {% endif %}
             {% if border.route %}
-                <p class="small muted">Trajet mesuré&nbsp;: de {{ direction == 'geneve' ? border.frenchPointName ~ ' à ' ~ border.swissPointName : border.swissPointName ~ ' à ' ~ border.frenchPointName }}, par la douane.</p>
+                <p class="small muted">Trajet mesuré&nbsp;: de {{ direction == 'geneve' ? border.frenchPointName ~ ' à ' ~ border.swissPointName : border.swissPointName ~ ' à ' ~ border.frenchPointName }}, par la douane. <a href="{{ path('method') }}">Comment le retard est calculé</a></p>
             {% endif %}
         </section>
 
-        <p class="icon-text">
-            <a class="button" href="{{ app.user ? path('account') : path('app_register') }}">{{ source('icons/bell.svg') }} Me prévenir quand ça bouchonne</a>
-            <a href="{{ path('method') }}">Comment le retard est calculé</a>
-        </p>
+        <section class="border-alert {{ border.photo ? 'border-alert--photo' }}">
+            {% if border.photo %}
+                <img class="photo" src="{{ asset('images/' ~ border.photo) }}" srcset="{{ asset('images/' ~ border.photo|replace({'.webp': '-640.webp'})) }} 640w, {{ asset('images/' ~ border.photo) }} 1200w" sizes="(min-width: 800px) 560px, 90vw" loading="lazy" alt="Le poste de douane de {{ border.name }}" width="1200" height="800">
+            {% endif %}
+            <div class="alert-card">
+                {{ source('icons/bell.svg') }}
+                <h2>Prévenu quand ça bouchonne</h2>
+                <p class="muted">Un e-mail dès que le retard à {{ border.name }} dépasse votre seuil.</p>
+                <a class="button" href="{{ app.user ? path('account') : path('app_register') }}">Créer une alerte</a>
+            </div>
+        </section>
     </div>
 {% endblock %}

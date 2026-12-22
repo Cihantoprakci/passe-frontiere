@@ -4,6 +4,8 @@
         {% if recommended or trip.earliest %}
             <span class="trip__tag {{ recommended ? 'trip__tag--best' }}">{{ recommended ? 'Conseillé' : (isArrival ? 'Part le plus tard' : 'Arrive le premier') }}</span>
         {% endif %}
+        {# La forme du trajet : chaque morceau est aussi long que son temps. #}
+        <span class="trip__shape" aria-hidden="true">{% for leg in trip.legs %}<span class="trip__part line--{{ leg.kind }}" style="flex-grow: {{ leg.kind == 'walk' ? max(1, leg.minutes) : max(1, (leg.arrival.timestamp - leg.departure.timestamp) / 60) }}"></span>{% endfor %}</span>
         <span class="trip__lines">
             {% for leg in trip.legs %}
                 {% if leg.kind == 'walk' %}
@@ -17,7 +19,7 @@
         <span class="trip__facts">
             <span class="nowrap">{{ trip.departure|date('G \\h i') }} → {{ trip.arrival|date('G \\h i') }}</span>
             <span class="nowrap">{{ trip.transfers == 0 ? 'direct' : trip.transfers ~ (trip.transfers > 1 ? ' changements' : ' changement') }}</span>
-            <span class="nowrap">{{ trip.walkMinutes }} min à pied</span>
+            {% if trip.walkMinutes > 0 %}<span class="nowrap">{{ trip.walkMinutes }} min à pied</span>{% endif %}
         </span>
         {{ source('icons/chevron.svg') }}
     </summary>

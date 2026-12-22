@@ -224,9 +224,6 @@
             "./templates/base.html.twig"
         ]
     },
-    "symfony/ux-chartjs": {
-        "version": "v3.7.0"
-    },
     "symfony/validator": {
         "version": "7.4",
         "recipe": {

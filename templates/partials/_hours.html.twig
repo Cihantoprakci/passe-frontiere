@@ -1,0 +1,11 @@
+{# Le retard moyen heure par heure. Variables : hours (heure => minutes ou null), now (heure à montrer, ou null), label. #}
+{% set top = max(10, max(hours|map(m => m ?? 0))) %}
+<ol class="hours" aria-label="{{ label }}">
+    {% for hour, minutes in hours %}
+        {% set state = minutes is null ? 'inconnu' : (minutes >= 15 ? 'bouche' : (minutes >= 5 ? 'ralenti' : 'fluide')) %}
+        <li class="hours__item hours__item--{{ state }} {{ hour == now ? 'hours__item--now' }}" style="--v: {{ ((minutes ?? 0) / top)|round(3) }}; --i: {{ loop.index0 }}">
+            <span class="hours__bar" aria-hidden="true"><b>{{ minutes is null ? '' : minutes|round }}</b></span>
+            <span class="hours__hour">{{ hour }}<span class="visually-hidden"> h&nbsp;: {{ minutes is null ? 'pas de relevé' : minutes|round ~ ' min de retard' }}{{ hour == now ? ', maintenant' }}</span></span>
+        </li>
+    {% endfor %}
+</ol>

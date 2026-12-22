@@ -33,11 +33,19 @@ Pour vérifier les trajets après un changement (12 appels TomTom, rien n'est en
 php bin/console app:check-routes
 ```
 
+## Le design
+
+- L'arche jaune vient de la douane de Bardonnex : elle est dans le logo, sur la course de l'accueil et devant chaque file.
+- L'horizon de l'accueil est le vrai relief vu de la rade de Genève (Salève, Môle, Mont-Blanc). La lumière suit le lever et le coucher du soleil (`src/Twig/SkyExtension.php`), et la pluie ou la neige tombent quand la météo l'annonce.
+- La course de l'accueil utilise les vrais temps : le train attend son départ, la voiture attend à la douane, et tout s'arrête quand le premier arrive.
+- Une petite voiture dans une file vaut une minute de retard, 20 au plus.
+- Mode sombre automatique, et aucune animation si le téléphone demande de les réduire.
+
 ## Technologies
 
 - PHP 8.4, Symfony 7.4, Twig
 - Doctrine ORM, MySQL 8.4
-- AssetMapper, Stimulus, Symfony UX Chart.js
+- AssetMapper, Stimulus, CSS sans framework
 - PHPUnit
 
 ## API utilisées
@@ -176,7 +184,9 @@ Ils couvrent les pages, le conseil train/voiture, le relevé, les alertes, la co
 - Photo de la douane de Bardonnex : Henk Monster, CC BY 3.0, Wikimedia Commons
 - Photo de la douane de Moillesulaz : Enrique Íñiguez Rodríguez, CC BY-SA 3.0, Wikimedia Commons
 - Icônes : [Lucide](https://lucide.dev)
-- Police : Atkinson Hyperlegible Next, Braille Institute
+- Police : Mona Sans, GitHub
+- Carte (frontière et lac) : contributeurs OpenStreetMap
+- Relief de l'horizon : IGN, RGE ALTI
 
 ## Auteur
 

@@ -1,0 +1,14 @@
+{# Le décor : ciel, soleil ou lune, vrai horizon, lac et jet d'eau. Purement visuel. Variable facultative : weather. #}
+<div class="scene" aria-hidden="true">
+    <div class="scene__stars"></div>
+    <div class="scene__zone">
+        <div class="scene__sun"></div>
+        <div class="scene__cloud scene__cloud--one"></div>
+        <div class="scene__cloud scene__cloud--two"></div>
+        {{ include('partials/_horizon.html.twig') }}
+        <div class="scene__lake">
+            <svg class="scene__jet" viewBox="0 0 60 120"><defs><linearGradient id="jet"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><path class="scene__jet-spray" fill="url(#jet)" d="M14 119C15 74 17 34 21 5c13 2 27 38 35 114z"/><path class="scene__jet-core" d="M14 118C15 74 17 34 21 6"/></svg>
+        </div>
+    </div>
+    {% if weather is defined and weather and weather.falling|default(false) %}<canvas class="scene__weather" data-controller="weather" data-weather-kind-value="{{ weather.falling }}"></canvas>{% endif %}
+</div>

@@ -3,8 +3,9 @@
 {% block title %}Trajet de porte à porte | Passe-Frontière{% endblock %}
 {% block description %}Train, tram, bus, marche ou voiture : le meilleur trajet entre Annemasse, Saint-Julien et Genève, étape par étape.{% endblock %}
 
-{% block body %}
-    <div class="container page page--trip">
+{% block hero %}
+    <section class="band band--trip">
+        <div class="container">
         <h1>Où allez-vous&nbsp;?</h1>
 
         <form class="trip-form" method="post" action="{{ path('trip_search') }}" data-controller="trip" data-action="trip#send">
@@ -37,6 +38,12 @@
 
             <button class="button" type="submit" data-trip-target="submit">Voir les trajets</button>
         </form>
+        </div>
+    </section>
+{% endblock %}
+
+{% block body %}
+    <div class="container page page--trip">
 
         {% if error %}<p class="flash flash--error" role="alert">{{ error }}</p>{% endif %}
 
@@ -94,7 +101,7 @@
                 {% endif %}
             </section>
         {% elseif not error %}
-            <p class="muted">Train, tram, bus et marche, à Genève, Annemasse, Saint-Julien et autour, comparés à la voiture avec les bouchons du moment.</p>
+            <p class="lead">Train, tram, bus et marche, à Genève, Annemasse, Saint-Julien et autour, comparés à la voiture avec les bouchons du moment.</p>
         {% endif %}
     </div>
 {% endblock %}

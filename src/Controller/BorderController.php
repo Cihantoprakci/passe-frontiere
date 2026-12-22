@@ -11,8 +11,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\UX\Chartjs\Builder\ChartBuilderInterface;
-use Symfony\UX\Chartjs\Model\Chart;
 
 class BorderController extends AbstractController
 {
@@ -49,7 +47,6 @@ class BorderController extends AbstractController
         #[MapEntity(mapping: ['slug' => 'slug'])] Border $border,
         Request $request,
         BorderReadingRepository $readingRepository,
-        ChartBuilderInterface $chartBuilder,
     ): Response {
         $direction = $this->getDirection($request);
         $day = $request->query->getInt('jour', (int) date('N'));
@@ -63,6 +60,8 @@ class BorderController extends AbstractController
             $hours[$hour] = $averages[$hour] ?? null;
         }
 
+        [$best, $worst] = $this->getBestAndWorst($hours, $direction);
+
         return $this->render('border/show.html.twig', [
             'border' => $border,
             'reading' => $readingRepository->findLatest($border, $direction),
@@ -73,9 +72,11 @@ class BorderController extends AbstractController
             'hasData' => count($averages) > 0,
             'busyMinutes' => self::BUSY_MINUTES,
             'busyRanges' => $this->getBusyRanges($hours),
-            'bestHour' => $this->getBestHour($hours, $direction),
+            'hours' => $hours,
+            'isToday' => $day === (int) date('N'),
+            'best' => $best,
+            'worst' => $worst,
             'bestMoment' => self::BEST_HOURS[$direction][2],
-            'chart' => $this->createChart($chartBuilder, $hours),
         ]);
     }
 
@@ -120,58 +121,30 @@ class BorderController extends AbstractController
         return $ranges;
     }
 
-    private function getBestHour(array $hours, string $direction): ?int
+    /**
+     * L'heure la plus calme et la plus chargée du moment utile : [heure, minutes] chacune, ou null.
+     */
+    private function getBestAndWorst(array $hours, string $direction): array
     {
         [$first, $last] = self::BEST_HOURS[$direction];
         $best = null;
+        $worst = null;
 
         for ($hour = $first; $hour <= $last; $hour++) {
-            if ($hours[$hour] === null) {
+            $minutes = $hours[$hour];
+            if ($minutes === null) {
                 continue;
             }
 
-            if ($best === null || $hours[$hour] < $hours[$best]) {
-                $best = $hour;
+            if ($best === null || $minutes < $best[1]) {
+                $best = [$hour, $minutes];
+            }
+
+            if ($worst === null || $minutes > $worst[1]) {
+                $worst = [$hour, $minutes];
             }
         }
 
-        return $best;
-    }
-
-    private function createChart(ChartBuilderInterface $chartBuilder, array $hours): Chart
-    {
-        $labels = [];
-        $colors = [];
-        foreach ($hours as $hour => $minutes) {
-            $labels[] = $hour . ' h';
-            $colors[] = $minutes >= self::BUSY_MINUTES ? '#0f3a80' : '#1a5dc8';
-        }
-
-        $chart = $chartBuilder->createChart(Chart::TYPE_BAR);
-        $chart->setData([
-            'labels' => $labels,
-            'datasets' => [
-                [
-                    'label' => 'Retard moyen en minutes',
-                    'data' => array_values($hours),
-                    'backgroundColor' => $colors,
-                    'borderRadius' => 4,
-                ],
-            ],
-        ]);
-        $chart->setOptions([
-            'maintainAspectRatio' => false,
-            'plugins' => ['legend' => ['display' => false]],
-            'scales' => [
-                'y' => [
-                    'beginAtZero' => true,
-                    'ticks' => ['stepSize' => 5],
-                    'title' => ['display' => true, 'text' => 'minutes'],
-                ],
-                'x' => ['grid' => ['display' => false]],
-            ],
-        ]);
-
-        return $chart;
+        return [$best, $worst];
     }
 }

@@ -58,6 +58,11 @@ class WeatherClient
             return [
                 'temperature' => (int) round($data['current']['temperature_2m']),
                 'description' => self::DESCRIPTIONS[$code] ?? 'temps variable',
+                'falling' => match (true) {
+                    in_array($code, [71, 73, 75, 77, 85, 86], true) => 'neige',
+                    $code >= 51 => 'pluie',
+                    default => null,
+                },
             ];
         });
     }

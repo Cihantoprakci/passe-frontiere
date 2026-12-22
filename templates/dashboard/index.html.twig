@@ -1,28 +1,36 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Tableau de bord | Passe-Frontière{% endblock %}
+{% block title %}Train ou voiture ? | Passe-Frontière{% endblock %}
+{% block body_class %}has-scene{% endblock %}
 
-{% block body %}
-    {# Le premier écran du téléphone : la réponse, puis les 2 temps côte à côte. La photo vient après. #}
-    <section class="section section--hero">
-        <div class="container hero">
-            <div class="hero__text">
-                <nav class="days" aria-label="Choisir le trajet">
+{% block hero %}
+    {% set sky = sky() %}
+    {% set isReturn = direction == 'france' %}
+    {% set moment = leaveAt ? 'À ' ~ leaveAt|date('G \\h i') : 'En ce moment' %}
+
+    {# La course : où en est chacun quand le premier arrive. Le train attend en gare, la voiture attend à la douane. #}
+    {% set delay = reading and reading.fresh ? min(reading.delayMinutes, carMinutes) : 0 %}
+    {% set drive = max(1, carMinutes - delay) %}
+    {% set ride = train ? max(1, min(train.minutes, trainMinutes)) : 1 %}
+    {% set finish = train ? min(carMinutes, trainMinutes) : carMinutes %}
+    {% set trainAt = train ? max(0, min(1, (finish - (trainMinutes - ride)) / ride)) : 0 %}
+    {% set carAt = finish < drive / 2 ? finish / drive : (finish < drive / 2 + delay ? 0.5 : min(1, (finish - delay) / drive)) %}
+
+    <section class="home sky sky--{{ sky.moment }}" style="--sun-x: {{ sky.x }}%; --sun-y: {{ sky.y }}%">
+        {{ include('partials/_scene.html.twig') }}
+        <div class="hero__text">
+            <div class="container home__answer">
+                <nav class="days days--sky" aria-label="Choisir le trajet">
                     {% for key, label in {geneve: 'Aller', france: 'Retour'} %}
                         <a href="{{ path('dashboard', {sens: key}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label }}</a>
                     {% endfor %}
                 </nav>
-                <p class="icon-text muted small">
-                    {{ source('icons/route.svg') }}
-                    <span>{{ from }} vers {{ to }}{% if leaveAt %}, départ à {{ leaveAt|date('G \\h i') }}{% endif %}</span>
-                </p>
-                {% set moment = leaveAt ? 'À ' ~ leaveAt|date('G \\h i') : 'En ce moment' %}
                 {% if advice.best is null %}
                     <h1>Horaires des trains indisponibles.</h1>
-                    <p class="hero__gain">Impossible de comparer pour l'instant.</p>
+                    <p class="home__gain">Impossible de comparer pour l'instant.</p>
                 {% elseif advice.best == 'train' %}
                     <h1>{{ moment }}, prenez <em>le train</em>.</h1>
-                    <p class="hero__gain">
+                    <p class="home__gain">
                         {% if advice.gain > 0 %}
                             <strong>{{ advice.gain }} min</strong> plus tôt qu'en voiture.
                         {% else %}
@@ -31,97 +39,112 @@
                     </p>
                 {% else %}
                     <h1>{{ moment }}, prenez <em>la voiture</em>.</h1>
-                    <p class="hero__gain"><strong>{{ advice.gain }} min</strong> plus tôt qu'en train.</p>
+                    <p class="home__gain"><strong>{{ advice.gain }} min</strong> plus tôt qu'en train.</p>
                 {% endif %}
-
-                <div class="compare" role="group" aria-label="Comparaison train et voiture">
-                    <article class="mode mode--train {{ advice.best == 'train' ? 'mode--selected' }}">
-                        {% if advice.best == 'train' %}<span class="badge">Plus rapide</span>{% endif %}
-                        <h2 class="mode__name">{{ source('icons/train.svg') }} Train</h2>
-                        {% if train %}
-                            <p class="mode__time">{{ trainMinutes }}<span> min</span></p>
-                            <p class="mode__detail">
-                                {{ train.line }} <span class="nowrap">à {{ train.departure|date('G \\h i') }}{% if train.platform %},</span> <span class="nowrap">voie {{ train.platform }}{% endif %}</span>
-                                {% if train.delay > 0 %}<strong class="late">+{{ train.delay }} min de retard</strong>{% endif %}
-                            </p>
-                        {% else %}
-                            <p class="mode__time mode__time--none">?</p>
-                            <p class="mode__detail">Horaires indisponibles</p>
-                        {% endif %}
-                    </article>
-                    <article class="mode mode--car {{ advice.best == 'car' ? 'mode--selected' }}">
-                        {% if advice.best == 'car' %}<span class="badge">Plus rapide</span>{% endif %}
-                        <h2 class="mode__name">{{ source('icons/car.svg') }} Voiture</h2>
-                        <p class="mode__time">{{ carMinutes }}<span> min</span></p>
-                        {% if reading and reading.fresh %}
-                            <div>{{ include('partials/_status.html.twig', {status: reading.status, text: '+' ~ reading.delayMinutes ~ ' min à ' ~ border.name}) }}</div>
-                        {% else %}
-                            <p class="mode__detail">Par {{ border.name }}, sans mesure récente</p>
-                        {% endif %}
-                    </article>
-                </div>
-                <p class="small muted">Jusqu'à l'arrivée, attente du train comprise. <a href="{{ path('commute_edit') }}">Modifier mon trajet</a></p>
-                <a class="button button--secondary" href="{{ path('trip_index') }}">{{ source('icons/route.svg') }} Calculer de porte à porte</a>
+                <p class="home__route">{{ from }} vers {{ to }}{% if leaveAt %}, départ à {{ leaveAt|date('G \\h i') }}{% endif %}</p>
             </div>
 
-            {% if border.photo and border.slug != 'bardonnex' %}
-                <img class="photo hero__photo" src="{{ asset('images/' ~ border.photo) }}" srcset="{{ asset('images/' ~ border.photo|replace({'.webp': '-640.webp'})) }} 640w, {{ asset('images/' ~ border.photo) }} 1200w" sizes="(min-width: 900px) 568px, calc(100vw - 16vw)" alt="Le poste de douane de {{ border.name }}" width="1200" height="800">
-            {% else %}
-                <img class="photo hero__photo" src="{{ asset('images/bardonnex.webp') }}" srcset="{{ asset('images/bardonnex-640.webp') }} 640w, {{ asset('images/bardonnex.webp') }} 1200w" sizes="(min-width: 900px) 568px, calc(100vw - 16vw)" alt="La douane autoroutière de Bardonnex, avec le Salève au fond" width="1200" height="800">
+            <div class="race {{ isReturn ? 'race--return' }}" data-controller="race" data-action="click->race#play" data-race-train-value="{{ train ? trainMinutes : 0 }}" data-race-ride-value="{{ ride }}" data-race-car-value="{{ carMinutes }}" data-race-delay-value="{{ delay }}" aria-hidden="true">
+                <div class="race__track race__track--rail"><div class="race__runner race__runner--train {{ train ? '' : 'race__runner--off' }}" style="--p: {{ trainAt|round(3) }}" data-race-target="train">{{ include('partials/_train_art.html.twig') }}</div></div>
+                <svg class="race__arch" viewBox="0 0 200 96"><path class="race__arch-back" d="M14 96C40 8 160 8 186 96"/><path d="M52 47v49M76 33v63M100 28v68M124 33v63M148 47v49"/><path class="race__arch-front" d="M8 96C34 0 166 0 192 96"/></svg>
+                <div class="race__track race__track--road"><div class="race__runner race__runner--car" style="--p: {{ carAt|round(3) }}" data-race-target="car">{{ include('partials/_car_art.html.twig') }}</div></div>
+                {% if delay > 0 %}<span class="race__wait status status--{{ reading.status }}" data-race-target="wait">+{{ delay }} min</span>{% endif %}
+            </div>
+
+            <div class="home__score">
+                <div class="container">
+                    <p class="race__ends"><span>{{ isReturn ? to : from }}</span><span>Genève</span></p>
+                    <div class="compare" role="group" aria-label="Comparaison train et voiture">
+                        <article class="mode mode--train {{ advice.best == 'train' ? 'mode--selected' }}">
+                            <h2 class="mode__name">Train</h2>
+                            {% if train %}
+                                <p class="mode__time">{{ trainMinutes }}<span> min</span></p>
+                                <p class="mode__detail">
+                                    {{ train.line }} <span class="nowrap">à {{ train.departure|date('G \\h i') }}{% if train.platform %},</span> <span class="nowrap">voie {{ train.platform }}{% endif %}</span>
+                                    {% if train.delay > 0 %}<strong class="late">+{{ train.delay }} min de retard</strong>{% endif %}
+                                </p>
+                            {% else %}
+                                <p class="mode__time mode__time--none">?</p>
+                                <p class="mode__detail">Horaires indisponibles</p>
+                            {% endif %}
+                            {% if advice.best == 'train' %}<span class="badge">Plus rapide</span>{% endif %}
+                        </article>
+                        <article class="mode mode--car {{ advice.best == 'car' ? 'mode--selected' }}">
+                            <h2 class="mode__name">Voiture</h2>
+                            <p class="mode__time">{{ carMinutes }}<span> min</span></p>
+                            {% if reading and reading.fresh %}
+                                <p class="mode__detail">dont +{{ reading.delayMinutes }} min à {{ border.name }}</p>
+                            {% else %}
+                                <p class="mode__detail">Par {{ border.name }}, sans mesure récente</p>
+                            {% endif %}
+                            {% if advice.best == 'car' %}<span class="badge">Plus rapide</span>{% endif %}
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block body %}
+    <div class="sheet">
+        <div class="container home__actions">
+            <a class="button button--big" href="{{ path('trip_index') }}">{{ source('icons/route.svg') }} Calculer de porte à porte</a>
+            <p class="small muted">Temps jusqu'à l'arrivée, attente du train comprise. <a href="{{ path('commute_edit') }}">Modifier mon trajet</a></p>
+        </div>
+
+        <section class="container section">
+            <div class="section__head">
+                <h2>Les douanes {{ direction == 'geneve' ? 'vers Genève' : 'vers la France' }}</h2>
+                <p class="small muted">Une petite voiture par minute de retard, 20 au plus.</p>
+            </div>
+            {{ include('partials/_borders.html.twig', {mine: border}) }}
+            <p><a class="more-link" href="{{ path('border_index', {sens: direction}) }}">{{ source('icons/arch.svg') }} Voir sur la carte</a></p>
+        </section>
+
+        <section class="container section home__next">
+            <article class="board">
+                <h2>Vos prochains trains</h2>
+                {% if train %}
+                    <ol class="board__rows">
+                        {% for item in [train]|merge(others) %}
+                            <li>
+                                <time class="board__time">{{ item.departure|date('G \\h i') }}</time>
+                                <span class="line line--train">{{ item.line }}</span>
+                                <span class="board__to">{{ item.direction }}</span>
+                                {% if item.delay > 0 %}<strong class="board__late">+{{ item.delay }} min</strong>{% endif %}
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p>Horaires indisponibles.</p>
+                {% endif %}
+                <a href="{{ path('train_index', {gare: station, sens: direction}) }}">Voir les autres départs</a>
+            </article>
+            <article class="alert-card">
+                {{ source('icons/bell.svg') }}
+                {% if alert %}
+                    <h2>{{ alert.border.name }}, dès {{ alert.thresholdMinutes }} min de retard</h2>
+                    <p class="muted">Alerte active de {{ alert.windowStart|date('G \\h i') }} à {{ alert.windowEnd|date('G \\h i') }}.</p>
+                    <a class="button button--secondary" href="{{ path('account') }}">Gérer mes alertes</a>
+                {% else %}
+                    <h2>Soyez prévenu avant de partir</h2>
+                    <p class="muted">Un e-mail quand votre douane bouchonne, aux heures que vous choisissez.</p>
+                    <a class="button button--secondary" href="{{ app.user ? path('account') : path('app_register') }}">Créer une alerte</a>
+                {% endif %}
+            </article>
+        </section>
+
+        <div class="container infos">
+            {% if weather %}
+                <p class="icon-text">{{ source('icons/weather.svg') }} {{ weather.temperature }} °C, {{ weather.description }} à Annemasse</p>
+            {% endif %}
+            {% if rate %}
+                <p class="icon-text">{{ source('icons/euro.svg') }} 1 € = {{ rate|number_format(4, ',') }} CHF aujourd'hui</p>
+            {% endif %}
+            {% if reading %}
+                {{ include('partials/_measured.html.twig') }}
             {% endif %}
         </div>
-    </section>
-
-    <section class="section section--soft">
-        <div class="container grid">
-            <h2>Les douanes {{ direction == 'geneve' ? 'vers Genève' : 'vers la France' }} en ce moment</h2>
-            {{ include('partials/_borders.html.twig', {mine: border}) }}
-        </div>
-    </section>
-
-    <section class="section">
-        <div class="container grid">
-            <h2>Votre trajet en détail</h2>
-            <div class="grid grid--2">
-                <article class="box">
-                    {{ source('icons/train.svg') }}
-                    <p class="small muted">Votre train</p>
-                    {% if train %}
-                        <h3>{{ train.departure|date('G \\h i') }}, {{ train.line }} vers {{ train.direction }}</h3>
-                        {% for other in others %}
-                            <p class="small muted">Puis {{ other.departure|date('G \\h i') }}, {{ other.line }}{% if other.delay > 0 %} (+{{ other.delay }} min){% endif %}</p>
-                        {% endfor %}
-                    {% else %}
-                        <h3>Horaires indisponibles</h3>
-                    {% endif %}
-                    <a href="{{ path('train_index', {gare: station, sens: direction}) }}">Voir les autres départs</a>
-                </article>
-                <article class="box">
-                    {{ source('icons/bell.svg') }}
-                    <p class="small muted">Votre alerte</p>
-                    {% if alert %}
-                        <h3>{{ alert.border.name }} après {{ alert.thresholdMinutes }} min</h3>
-                        <p class="small muted">De {{ alert.windowStart|date('G \\h i') }} à {{ alert.windowEnd|date('G \\h i') }}</p>
-                        <a href="{{ path('account') }}">Gérer mes alertes</a>
-                    {% else %}
-                        <h3>Aucune alerte</h3>
-                        <p class="small muted">Recevez un e-mail quand votre douane bouchonne.</p>
-                        <a href="{{ app.user ? path('account') : path('app_register') }}">Créer une alerte</a>
-                    {% endif %}
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <div class="container infos">
-        {% if weather %}
-            <p class="icon-text">{{ source('icons/weather.svg') }} {{ weather.temperature }} °C, {{ weather.description }} à Annemasse</p>
-        {% endif %}
-        {% if rate %}
-            <p class="icon-text">{{ source('icons/euro.svg') }} 1 € = {{ rate|number_format(4, ',') }} CHF aujourd'hui</p>
-        {% endif %}
-        {% if reading %}
-            {{ include('partials/_measured.html.twig') }}
-        {% endif %}
     </div>
 {% endblock %}

@@ -4,58 +4,61 @@
 
 {% block title %}{{ title }} | Passe-Frontière{% endblock %}
 
-{% block body %}
-    <div class="container page">
-        <div class="stack">
-            <h1 class="title-icon">{{ source('icons/train.svg') }} {{ title }}</h1>
-            <p class="muted">Léman Express et trains régionaux, horaires en temps réel</p>
-        </div>
+{% block hero %}
+    <section class="band band--train">
+        <div class="container">
+            <div class="band__head">
+                <h1>{{ title }}</h1>
+                <nav class="days" aria-label="Choisir le sens">
+                    {% for key, label in {geneve: 'Aller', france: 'Retour'} %}
+                        <a href="{{ path('train_index', {gare: station, sens: key}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
 
-        <nav class="days" aria-label="Choisir le sens">
-            {% for key, label in {geneve: 'Aller, vers Genève', france: 'Retour, depuis Genève'} %}
-                <a href="{{ path('train_index', {gare: station, sens: key}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label }}</a>
-            {% endfor %}
-        </nav>
-
-        <form class="form narrow" method="get" action="{{ path('train_index') }}">
-            <input type="hidden" name="sens" value="{{ direction }}">
-            <div>
+            <form class="form station" method="get" action="{{ path('train_index') }}" data-controller="autosubmit">
+                <input type="hidden" name="sens" value="{{ direction }}">
                 <label for="gare">Votre gare en France</label>
-                <select id="gare" name="gare">
+                <select id="gare" name="gare" data-action="autosubmit#send">
                     {% for name in stations %}
                         <option value="{{ name }}" {% if name == station %}selected{% endif %}>{{ name }}</option>
                     {% endfor %}
                 </select>
-            </div>
-            <div>
-                <button class="button button--secondary" type="submit">Afficher les départs</button>
-            </div>
-        </form>
+                <button class="button" type="submit" data-autosubmit-target="button">Afficher les départs</button>
+            </form>
 
-        {% if next %}
-            <section class="box box--selected">
-                {{ source('icons/train.svg') }}
-                <p class="small muted">Prochain train</p>
-                <h2>{{ next.departure|date('G \\h i') }}, {{ next.line }} vers {{ next.direction }}{% if next.platform %}, voie {{ next.platform }}{% endif %}</h2>
-                <p class="muted">Arrivée à {{ arrival }} à {{ next.arrival|date('G \\h i') }}, soit {{ next.minutes }} minutes de trajet</p>
-                <div>
+            {% if next %}
+                {% set leaves = next.departure.timestamp + next.delay * 60 %}
+                {% set wait = max(0, ((leaves - 'now'|date('U')) / 60)|round(0, 'floor')) %}
+                <article class="next-train">
+                    <p class="next-train__label">Prochain train</p>
+                    <p class="next-train__wait" data-controller="countdown" data-countdown-at-value="{{ leaves }}">{{ wait == 0 ? 'Départ imminent' : (wait < 60 ? 'Dans ' ~ wait ~ ' min' : 'À ' ~ next.departure|date('G \\h i')) }}</p>
+                    <h2><span class="line line--train">{{ next.line }}</span> {{ next.departure|date('G \\h i') }} vers {{ next.direction }}</h2>
+                    <p>{% if next.platform %}Voie {{ next.platform }}, arrivée{% else %}Arrivée{% endif %} à {{ arrival }} à {{ next.arrival|date('G \\h i') }}, <span class="nowrap">{{ next.minutes }} min</span> de trajet</p>
                     {% if next.delay > 0 %}
                         {{ include('partials/_status.html.twig', {status: 'ralenti', text: '+' ~ next.delay ~ ' min'}) }}
                     {% else %}
                         {{ include('partials/_status.html.twig', {status: 'fluide', text: 'À l\'heure'}) }}
                     {% endif %}
-                </div>
-            </section>
+                </article>
+            {% endif %}
+        </div>
+        {% if next %}<div class="platform" aria-hidden="true">{{ include('partials/_train_art.html.twig') }}</div>{% endif %}
+    </section>
+{% endblock %}
 
-            <section>
+{% block body %}
+    <div class="container page">
+        {% if next %}
+            <section class="stack">
                 <h2>Départs suivants</h2>
-                <ul class="list">
+                <ul class="departures">
                     {% for train in others %}
                         <li>
-                            <span class="medium-number">{{ train.departure|date('G \\h i') }}</span>
-                            <span class="list__main">
-                                <strong>{{ train.line }} vers {{ train.direction }}</strong><br>
-                                <span class="small muted">{% if train.platform %}Voie {{ train.platform }}, {% endif %}arrivée à {{ train.arrival|date('G \\h i') }}</span>
+                            <time class="departures__time">{{ train.departure|date('G \\h i') }}</time>
+                            <span class="departures__main">
+                                <span><span class="line line--train">{{ train.line }}</span> <strong>{{ train.direction }}</strong></span>
+                                <span class="small muted">{% if train.platform %}Voie {{ train.platform }}, arrivée{% else %}Arrivée{% endif %} à {{ train.arrival|date('G \\h i') }}</span>
                             </span>
                             {% if train.delay > 0 %}
                                 {{ include('partials/_status.html.twig', {status: 'ralenti', text: '+' ~ train.delay ~ ' min'}) }}
@@ -70,6 +73,6 @@
             <p class="tip">{{ source('icons/clock.svg') }} Les horaires ne sont pas disponibles pour le moment. Réessayez dans une minute.</p>
         {% endif %}
 
-        <p class="small muted">Horaires des CFF, via transport.opendata.ch.</p>
+        <p class="small muted">Léman Express et trains régionaux. Horaires en temps réel des CFF, via transport.opendata.ch.</p>
     </div>
 {% endblock %}

@@ -1,0 +1,544 @@
+/* Le décor : le vrai horizon de Genève, avec la lumière de l'heure et la météo du moment. */
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.sky {
+  --zone: clamp(170px, min(24vw, 25vh), 330px);
+}
+
+.sky--jour {
+  --sky-1: #1b45bd;
+  --sky-2: #2b60da;
+  --sky-3: #a9cffb;
+  --far: #f2f7ff;
+  --mid: #88aee9;
+  --near: #345fbd;
+  --strata: #6d93de;
+  --lake: #2450b4;
+  --sun: #ffd34d;
+}
+
+.sky--aube {
+  --sky-1: #17307f;
+  --sky-2: #3558a8;
+  --sky-3: #ffcf94;
+  --far: #f5cdb4;
+  --mid: #8390c2;
+  --near: #2c458f;
+  --strata: #5f74b8;
+  --lake: #284491;
+  --sun: #ffc21a;
+}
+
+.sky--soir {
+  --sky-1: #14266b;
+  --sky-2: #34498f;
+  --sky-3: #ff9f58;
+  --far: #ffc7a0;
+  --mid: #7d6f9f;
+  --near: #263671;
+  --strata: #56629b;
+  --lake: #22316d;
+  --sun: #ffb020;
+}
+
+.sky--nuit {
+  --sky-1: #070d2c;
+  --sky-2: #0e1a4d;
+  --sky-3: #2c4796;
+  --far: #7288c9;
+  --mid: #2b418c;
+  --near: #142159;
+  --strata: #2d4189;
+  --lake: #101b4b;
+  --sun: #f4f1dc;
+}
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--sky-1), var(--sky-2) calc(100% - var(--zone)), var(--sky-3) calc(100% - 40px));
+}
+
+.scene__stars {
+  display: none;
+}
+
+.sky--nuit .scene__stars {
+  display: block;
+  position: absolute;
+  inset: 0 0 60px;
+  background:
+    radial-gradient(circle, #fff 1px, transparent 1.6px) 12px 30px / 131px 173px,
+    radial-gradient(circle, rgb(255 255 255 / 65%) 0.8px, transparent 1.4px) 70px 90px / 97px 113px,
+    radial-gradient(circle, rgb(255 255 255 / 45%) 0.8px, transparent 1.3px) 30px 10px / 61px 83px;
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+
+.scene__zone {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--zone);
+}
+
+.scene__sun {
+  position: absolute;
+  top: var(--sun-y);
+  left: var(--sun-x);
+  width: clamp(38px, 4.6vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  translate: -50% -20%;
+}
+
+.sky--nuit .scene__sun {
+  background: none;
+  box-shadow: inset -9px -5px 0 1px var(--sun);
+  rotate: 20deg;
+}
+
+.scene__cloud {
+  position: absolute;
+  top: 26%;
+  left: 0;
+  width: 92px;
+  height: 20px;
+  border-radius: 20px;
+  background: #ffffff;
+  opacity: 0.85;
+}
+
+.scene__cloud::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  bottom: 0;
+  width: 42px;
+  height: 36px;
+  border-radius: 21px 21px 0 0;
+  background: inherit;
+}
+
+.scene__cloud--one {
+  translate: 62vw 0;
+}
+
+.scene__cloud--two {
+  top: 36%;
+  translate: 4vw 0;
+  scale: 0.6;
+  opacity: 0.6;
+}
+
+.sky--nuit .scene__cloud {
+  opacity: 0.08;
+}
+
+.sky--soir .scene__cloud,
+.sky--aube .scene__cloud {
+  background: #ffe3cf;
+  opacity: 0.55;
+}
+
+.horizon {
+  position: absolute;
+  bottom: -12%;
+  left: 50%;
+  width: max(118%, 720px);
+  max-width: none;
+  height: 100%;
+  translate: -57% 0;
+}
+
+.horizon__far {
+  fill: var(--far);
+}
+
+.horizon__mid {
+  fill: var(--mid);
+}
+
+.horizon__near {
+  fill: var(--near);
+}
+
+.horizon__strata {
+  fill: none;
+  stroke: var(--strata);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.scene__lake {
+  position: absolute;
+  inset: auto 0 0;
+  height: 20%;
+  background: var(--lake);
+}
+
+.scene__jet {
+  position: absolute;
+  bottom: 30%;
+  left: 12%;
+  width: auto;
+  height: clamp(74px, 9vw, 130px);
+  overflow: visible;
+}
+
+.scene__jet-spray {
+  transform-origin: 14px 118px;
+}
+
+.scene__jet-core {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.scene__weather {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene__cloud--one {
+    animation: drift 90s linear infinite alternate;
+  }
+
+  .scene__cloud--two {
+    animation: drift 70s linear infinite alternate-reverse;
+  }
+
+  .scene__jet-spray {
+    animation: jet 2.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-6vw);
+  }
+
+  to {
+    transform: translateX(16vw);
+  }
+}
+
+@keyframes jet {
+  from {
+    transform: skewX(-1.5deg) scaleY(0.97);
+  }
+
+  to {
+    transform: skewX(2.5deg) scaleY(1.02);
+  }
+}
+
+/* L'accueil : le ciel et la réponse, la course, les deux temps. */
+.home {
+  display: grid;
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.hero__text {
+  display: contents;
+}
+
+.home > .scene,
+.home__answer {
+  grid-area: 1 / 1;
+}
+
+.home__answer {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  padding-top: calc(76px + env(safe-area-inset-top));
+  padding-bottom: calc(var(--zone) * 0.94);
+}
+
+.home h1 {
+  margin-top: 18px;
+  font-size: clamp(38px, 11.2vw, 84px);
+  line-height: 0.98;
+}
+
+.home h1 em {
+  color: var(--yellow);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.home__gain {
+  margin-top: 12px;
+  font-size: clamp(18px, 2vw, 24px);
+}
+
+.home__gain strong {
+  font-weight: 800;
+}
+
+.home__route {
+  margin-top: 2px;
+  font-size: 16px;
+}
+
+/* La course. --p va de 0 (France) à 1 (Genève). */
+.race {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  background: var(--navy);
+  cursor: pointer;
+}
+
+.race__track {
+  position: relative;
+  z-index: 1;
+  height: 42px;
+  container-type: inline-size;
+}
+
+.race__track--rail {
+  border-bottom: 3px solid #5d6ca8;
+  background: repeating-linear-gradient(90deg, #33417d 0 5px, transparent 5px 15px) 0 100% / 100% 6px no-repeat;
+}
+
+.race__track--road {
+  height: 46px;
+  background: repeating-linear-gradient(90deg, #6f7dba 0 16px, transparent 16px 34px) 0 100% / 100% 2px no-repeat;
+}
+
+.race__runner {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--w);
+  transform: translateX(calc(12px + var(--p) * (100cqw - var(--w) - 24px)));
+}
+
+.race__runner--train {
+  --w: clamp(128px, 20vw, 210px);
+}
+
+.race__runner--car {
+  --w: clamp(50px, 6vw, 72px);
+  bottom: 3px;
+}
+
+.race__runner--off {
+  opacity: 0.35;
+}
+
+.race--return .race__track {
+  transform: scaleX(-1);
+}
+
+.race__runner.is-running .wheel {
+  animation: wheel 0.3s linear infinite;
+}
+
+.wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  stroke-dasharray: 5 2;
+}
+
+@keyframes wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.race__arch {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: clamp(220px, 32vw, 380px);
+  overflow: visible;
+  translate: -50% 0;
+}
+
+.race__arch path {
+  fill: none;
+  stroke: #e9eefc;
+  stroke-width: 1.4;
+}
+
+.race__arch .race__arch-front {
+  stroke: var(--yellow);
+  stroke-width: 10;
+}
+
+.race__arch .race__arch-back {
+  stroke: #c98f00;
+  stroke-width: 5;
+}
+
+.race__wait {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  z-index: 2;
+  translate: -50% 0;
+}
+
+.home__score {
+  padding-block: 8px 24px;
+  background: var(--navy);
+}
+
+.race__ends {
+  display: flex;
+  justify-content: space-between;
+  color: #b9c5ee;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+
+.mode {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 2px;
+}
+
+.mode__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-stretch: 100%;
+}
+
+.mode__name svg {
+  width: 20px;
+}
+
+.mode__time {
+  font-size: clamp(56px, 17vw, 100px);
+  font-weight: 800;
+  font-stretch: 80%;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+.mode__time span {
+  font-size: 0.3em;
+  font-stretch: 90%;
+  letter-spacing: 0;
+}
+
+.mode__detail {
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.mode__detail .late {
+  display: block;
+  color: var(--slow);
+}
+
+.badge {
+  margin-top: 6px;
+  padding: 2px 11px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.home .compare {
+  margin-top: 12px;
+}
+
+.home .mode__detail {
+  color: #c6d1f5;
+}
+
+.home .mode__detail .late {
+  color: #ffc766;
+}
+
+.home .mode--selected .mode__time {
+  color: var(--yellow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .race__arch-front,
+  .race__arch-back {
+    stroke-dasharray: 320;
+    animation: arch 0.9s var(--out) backwards;
+  }
+
+  .home .mode {
+    animation: rise 0.6s var(--out) backwards;
+  }
+
+  .home .mode--car {
+    animation-delay: 80ms;
+  }
+}
+
+@keyframes arch {
+  from {
+    stroke-dashoffset: 320;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (min-width: 900px) {
+  .home__answer {
+    padding-top: 104px;
+  }
+
+  .race__track {
+    height: 56px;
+  }
+
+  .race__track--road {
+    height: 60px;
+  }
+
+  .race__wait {
+    bottom: calc(100% + 24px);
+  }
+
+  .home__score {
+    padding-bottom: 40px;
+  }
+
+  .home .compare {
+    gap: 64px;
+  }
+
+  .home .mode--car {
+    justify-items: end;
+    text-align: right;
+  }
+}

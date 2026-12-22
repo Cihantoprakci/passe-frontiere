@@ -1,24 +1,39 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Les douanes du Genevois | Passe-Frontière{% endblock %}
+{% block body_class %}has-map{% endblock %}
+
+{% block hero %}
+    <section class="band band--map">
+        <div class="container">
+            <div class="band__head">
+                <h1>Les douanes du Genevois</h1>
+                <nav class="days" aria-label="Choisir le sens">
+                    {% for key, label in directions %}
+                        <a href="{{ path('border_index', {sens: key}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label|slice(0, 1)|upper ~ label|slice(1) }}</a>
+                    {% endfor %}
+                </nav>
+            </div>
+            {{ include('partials/_map.html.twig') }}
+        </div>
+    </section>
+{% endblock %}
 
 {% block body %}
     <div class="container page">
+        <section class="stack">
+            <div class="section__head">
+                <h2>Le retard {{ directions[direction] }}</h2>
+                <p class="small muted">Une petite voiture par minute de retard, 20 au plus.</p>
+            </div>
+            {{ include('partials/_borders.html.twig') }}
+        </section>
+
         <div class="stack">
-            <h1 class="title-icon">{{ source('icons/border.svg') }} Les douanes du Genevois</h1>
             {% if latest %}
                 {{ include('partials/_measured.html.twig', {reading: latest}) }}
             {% endif %}
+            <p class="small muted">Fluide&nbsp;: moins de 5 min de retard. Ralenti&nbsp;: de 5 à 14 min. Bouché&nbsp;: 15 min ou plus. <a href="{{ path('method') }}">Comment le retard est calculé</a></p>
         </div>
-
-        <nav class="days" aria-label="Choisir le sens">
-            {% for key, label in directions %}
-                <a href="{{ path('border_index', {sens: key}) }}" {% if key == direction %}aria-current="true"{% endif %}>{{ label|slice(0, 1)|upper ~ label|slice(1) }}</a>
-            {% endfor %}
-        </nav>
-
-        {{ include('partials/_borders.html.twig') }}
-
-        <p class="small muted">Vert&nbsp;: moins de 5 min de retard. Orange&nbsp;: de 5 à 14 min. Rouge&nbsp;: 15 min ou plus. <a href="{{ path('method') }}">Comment le retard est calculé</a></p>
     </div>
 {% endblock %}

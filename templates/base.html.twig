@@ -2,25 +2,37 @@
 <html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>{% block title %}Passe-Frontière{% endblock %}</title>
         <meta name="description" content="{% block description %}Train ou voiture pour aller à Genève ? Le retard aux douanes du Genevois et les prochains Léman Express, en un coup d'œil.{% endblock %}">
-        <meta name="theme-color" content="#1a5dc8">
+        <meta name="color-scheme" content="light dark">
+        <meta name="theme-color" content="#1b3fae">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="Passe-Frontière">
+        <meta property="og:locale" content="fr_FR">
+        <meta property="og:title" content="{{ block('title') }}">
+        <meta property="og:description" content="{{ block('description') }}">
+        <meta property="og:image" content="{{ absolute_url('/images/partage.png') }}">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
         <link rel="icon" href="/favicon.ico" sizes="32x32">
         <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="preload" href="{{ asset('fonts/mona-sans.woff2') }}" as="font" type="font/woff2" crossorigin>
         {% block javascripts %}
             {{ importmap('app') }}
         {% endblock %}
     </head>
-    <body>
+    <body class="{% block body_class %}{% endblock %}">
         <a class="skip-link" href="#contenu">Aller au contenu</a>
         {{ include('partials/_header.html.twig') }}
         <main id="contenu">
+            {% block hero %}{% endblock %}
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
-                    <div class="container">
+                    <div class="container container--flash">
                         <p class="flash {{ type == 'error' ? 'flash--error' }}" role="status">{{ message }}</p>
                     </div>
                 {% endfor %}
@@ -28,5 +40,6 @@
             {% block body %}{% endblock %}
         </main>
         {{ include('partials/_footer.html.twig') }}
+        {{ include('partials/_tabs.html.twig') }}
     </body>
 </html>

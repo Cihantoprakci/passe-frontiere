@@ -3,13 +3,22 @@
 {% block title %}Connexion | Passe-Frontière{% endblock %}
 
 {# Le bouton évite que l'aperçu du lien par une messagerie n'utilise le lien à la place de la personne. #}
-{% block body %}
-    <div class="container page narrow">
-        <div class="stack">
-            <h1>Plus qu'une étape</h1>
-            <p class="muted">Vous allez vous connecter avec {{ user }}.</p>
-        </div>
+{% block body_class %}has-scene{% endblock %}
 
+{% block hero %}
+    {% set sky = sky() %}
+    <section class="banner sky sky--{{ sky.moment }}" style="--sun-x: {{ sky.x }}%; --sun-y: {{ sky.y }}%">
+        {{ include('partials/_scene.html.twig') }}
+        <div class="container banner__text">
+            <h1>Plus qu'une étape</h1>
+        </div>
+    </section>
+{% endblock %}
+
+{% block body %}
+    <div class="container page">
+        <div class="narrow page__form">
+        <p>Vous allez vous connecter avec <strong>{{ user }}</strong>.</p>
         <form class="form" method="post" action="{{ path('app_login_check') }}">
             <input type="hidden" name="user" value="{{ user }}">
             <input type="hidden" name="expires" value="{{ expires }}">
@@ -23,5 +32,6 @@
                 <button class="button" type="submit">Me connecter</button>
             </div>
         </form>
+        </div>
     </div>
 {% endblock %}
