@@ -367,6 +367,7 @@
 }
 
 .gate .queue {
+  --arch: clamp(100px, 19vw, 200px);
   height: clamp(66px, 12vw, 120px);
   margin-inline: calc(var(--gutter) * -1);
   padding-right: var(--gutter);
@@ -374,15 +375,15 @@
 }
 
 .gate .queue__cars {
-  --size: clamp(24px, 4vw, 46px);
-  max-width: 100%;
+  /* La file tient toujours devant l'arche, de 1 à 20 voitures. */
+  --size: min(46px, (100cqw - var(--arch) - 10px) / var(--cars));
   margin-bottom: 1px;
   background: #ffffff;
 }
 
 .gate .queue__arch {
-  width: clamp(100px, 19vw, 200px);
-  margin-left: calc(clamp(100px, 19vw, 200px) * -0.32);
+  width: var(--arch);
+  margin-left: 10px;
 }
 
 .gate .queue__arch path {
@@ -749,6 +750,7 @@
   }
 
   .gate .queue {
+  --arch: clamp(100px, 19vw, 200px);
     margin-left: 0;
     margin-right: 0;
     padding-right: 0;
