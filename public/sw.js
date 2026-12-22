@@ -1,4 +1,4 @@
-const CACHE = 'passe-frontiere-2';
+const CACHE = 'passe-frontiere-3';
 const OFFLINE_PAGE = '/hors-ligne.html';
 const STATIC_PATHS = ['/assets/', '/icons/', '/images/'];
 

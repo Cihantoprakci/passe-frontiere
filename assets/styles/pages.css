@@ -115,6 +115,7 @@
 /* Une bannière avec le ciel, pour les pages courtes. */
 .banner {
   --zone: clamp(120px, 15vw, 190px);
+  --shore: 34px;
   display: grid;
   color: #ffffff;
 }
@@ -128,7 +129,7 @@
   z-index: 1;
   align-self: start;
   padding-top: calc(80px + env(safe-area-inset-top));
-  padding-bottom: calc(var(--zone) * 0.95);
+  padding-bottom: calc(var(--shore) + var(--zone) + 10px);
 }
 
 .banner__text p {
@@ -377,17 +378,11 @@
 .gate .queue__cars {
   /* La file tient toujours devant l'arche, de 1 à 20 voitures. */
   --size: min(46px, (100cqw - var(--arch) - 10px) / var(--cars));
-  margin-bottom: 1px;
-  background: #ffffff;
 }
 
 .gate .queue__arch {
   width: var(--arch);
   margin-left: 10px;
-}
-
-.gate .queue__arch path {
-  stroke-width: 3.4;
 }
 
 .days__short {

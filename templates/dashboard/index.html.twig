@@ -16,7 +16,7 @@
     {% set trainAt = train ? max(0, min(1, (finish - (trainMinutes - ride)) / ride)) : 0 %}
     {% set carAt = finish < drive / 2 ? finish / drive : (finish < drive / 2 + delay ? 0.5 : min(1, (finish - delay) / drive)) %}
 
-    <section class="home sky sky--{{ sky.moment }}" style="--sun-x: {{ sky.x }}%; --sun-y: {{ sky.y }}%">
+    <section class="home sky sky--{{ sky.moment }}" style="--sun-x: {{ sky.x }}%">
         {{ include('partials/_scene.html.twig') }}
         <div class="hero__text">
             <div class="container home__answer">
@@ -45,8 +45,9 @@
             </div>
 
             <div class="race {{ isReturn ? 'race--return' }}" data-controller="race" data-action="click->race#play" data-race-train-value="{{ train ? trainMinutes : 0 }}" data-race-ride-value="{{ ride }}" data-race-car-value="{{ carMinutes }}" data-race-delay-value="{{ delay }}" aria-hidden="true">
-                <div class="race__track race__track--rail"><div class="race__runner race__runner--train {{ train ? '' : 'race__runner--off' }}" style="--p: {{ trainAt|round(3) }}" data-race-target="train">{{ include('partials/_train_art.html.twig') }}</div></div>
-                <svg class="race__arch" viewBox="0 0 200 96"><path class="race__arch-back" d="M14 96C40 8 160 8 186 96"/><path d="M52 47v49M76 33v63M100 28v68M124 33v63M148 47v49"/><path class="race__arch-front" d="M8 96C34 0 166 0 192 96"/></svg>
+                <div class="race__track race__track--rail"><div class="race__runner race__runner--train {{ train ? '' : 'race__runner--off' }}" style="--p: {{ trainAt|round(3) }}" data-race-target="train"><img class="art art--train" src="{{ asset('images/train.webp') }}" width="1280" height="193" alt=""></div></div>
+                <img class="race__arch" src="{{ asset('images/arche-fond.webp') }}" width="1000" height="372" alt="">
+                <img class="race__arch race__arch--front" src="{{ asset('images/arche-devant.webp') }}" width="1000" height="372" alt="">
                 <div class="race__track race__track--road"><div class="race__runner race__runner--car" style="--p: {{ carAt|round(3) }}" data-race-target="car">{{ include('partials/_car_art.html.twig') }}</div></div>
                 {% if delay > 0 %}<span class="race__wait status status--{{ reading.status }}" data-race-target="wait">+{{ delay }} min</span>{% endif %}
             </div>

@@ -6,7 +6,7 @@
 
 {% block hero %}
     {% set sky = sky() %}
-    <section class="banner sky sky--{{ sky.moment }}" style="--sun-x: {{ sky.x }}%; --sun-y: {{ sky.y }}%">
+    <section class="banner sky sky--{{ sky.moment }}" style="--sun-x: {{ sky.x }}%">
         {{ include('partials/_scene.html.twig') }}
         <div class="container banner__text">
             <h1>Créer un compte</h1>

@@ -1,4 +1,4 @@
-/* Le décor : le vrai horizon de Genève, avec la lumière de l'heure et la météo du moment. */
+/* Le décor : les montagnes vues de Genève, avec la lumière de l'heure et la météo du moment. */
 @property --p {
   syntax: "<number>";
   inherits: true;
@@ -6,61 +6,51 @@
 }
 
 .sky {
-  --zone: clamp(170px, min(24vw, 25vh), 330px);
+  /* La hauteur des montagnes, et la distance entre la rive et le bas du décor. */
+  --zone: clamp(168px, max(16.5vw, 21vh), 420px);
+  --shore: 40px;
 }
 
 .sky--jour {
-  --sky-1: #1b45bd;
-  --sky-2: #2b60da;
-  --sky-3: #a9cffb;
-  --far: #f2f7ff;
-  --mid: #88aee9;
-  --near: #345fbd;
-  --strata: #6d93de;
-  --lake: #2450b4;
+  --sky-1: #1b43b4;
+  --sky-2: #2a5ec6;
+  --sky-3: #c3dbe6;
   --sun: #ffd34d;
 }
 
 .sky--aube {
-  --sky-1: #17307f;
-  --sky-2: #3558a8;
-  --sky-3: #ffcf94;
-  --far: #f5cdb4;
-  --mid: #8390c2;
-  --near: #2c458f;
-  --strata: #5f74b8;
-  --lake: #284491;
-  --sun: #ffc21a;
+  --sky-1: #183384;
+  --sky-2: #2e4c92;
+  --sky-3: #f7cda3;
+  --sun: #ffe0a3;
 }
 
 .sky--soir {
-  --sky-1: #14266b;
-  --sky-2: #34498f;
-  --sky-3: #ff9f58;
-  --far: #ffc7a0;
-  --mid: #7d6f9f;
-  --near: #263671;
-  --strata: #56629b;
-  --lake: #22316d;
-  --sun: #ffb020;
+  --sky-1: #15296e;
+  --sky-2: #2f3f80;
+  --sky-3: #f5aa71;
+  --sun: transparent;
 }
 
 .sky--nuit {
-  --sky-1: #070d2c;
-  --sky-2: #0e1a4d;
-  --sky-3: #2c4796;
-  --far: #7288c9;
-  --mid: #2b418c;
-  --near: #142159;
-  --strata: #2d4189;
-  --lake: #101b4b;
+  --sky-1: #0b1030;
+  --sky-2: #14214f;
+  --sky-3: #4868a7;
   --sun: #f4f1dc;
 }
 
 .scene {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(var(--sky-1), var(--sky-2) calc(100% - var(--zone)), var(--sky-3) calc(100% - 40px));
+  background: linear-gradient(var(--sky-1), var(--sky-2) calc(100% - var(--shore) - var(--zone)), var(--sky-3) calc(100% - var(--shore) - var(--zone) * 0.35));
+}
+
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--shore);
+  background: linear-gradient(rgb(14 26 74 / 0%), rgb(14 26 74 / 78%) 60%, var(--navy));
 }
 
 .scene__stars {
@@ -70,134 +60,117 @@
 .sky--nuit .scene__stars {
   display: block;
   position: absolute;
-  inset: 0 0 60px;
+  inset: 0 0 calc(var(--shore) + var(--zone) * 0.4);
   background:
-    radial-gradient(circle, #fff 1px, transparent 1.6px) 12px 30px / 131px 173px,
-    radial-gradient(circle, rgb(255 255 255 / 65%) 0.8px, transparent 1.4px) 70px 90px / 97px 113px,
-    radial-gradient(circle, rgb(255 255 255 / 45%) 0.8px, transparent 1.3px) 30px 10px / 61px 83px;
+    radial-gradient(circle, #fff 1.1px, transparent 1.7px) 212px 60px / 487px 331px,
+    radial-gradient(circle, #fff 1px, transparent 1.6px) 72px 130px / 311px 419px,
+    radial-gradient(circle, rgb(255 255 255 / 70%) 0.9px, transparent 1.5px) 150px 24px / 233px 277px,
+    radial-gradient(circle, rgb(255 255 255 / 55%) 0.8px, transparent 1.4px) 20px 90px / 197px 181px,
+    radial-gradient(circle, rgb(255 255 255 / 45%) 0.8px, transparent 1.3px) 98px 48px / 149px 223px;
   mask-image: linear-gradient(#000 40%, transparent);
 }
 
-.scene__zone {
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--zone);
+.sky--nuit .days--sky {
+  background: rgb(255 255 255 / 13%);
 }
 
+/* Le soleil et la lune passent à droite du choix « Aller / Retour ». */
 .scene__sun {
   position: absolute;
-  top: var(--sun-y);
-  left: var(--sun-x);
-  width: clamp(38px, 4.6vw, 64px);
+  top: calc(86px + env(safe-area-inset-top));
+  left: calc(60% + var(--sun-x) * 0.36);
+  width: 44px;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--sun);
-  translate: -50% -20%;
+  translate: -50% 0;
+}
+
+/* À l'aube, il se lève dans le creux entre le Môle et le Salève. */
+.sky--aube .scene__sun {
+  top: auto;
+  bottom: calc(var(--shore) + var(--zone) * 0.5);
+  left: calc(var(--left) + var(--land) * 0.4425);
 }
 
 .sky--nuit .scene__sun {
   background: none;
-  box-shadow: inset -9px -5px 0 1px var(--sun);
+  box-shadow: inset -8px -4px 0 1px var(--sun);
   rotate: 20deg;
+}
+
+/* L'image fait 2000 de large : la rive est à 198 du bas, le Salève est centré à 1290. */
+.sky .scene :is(div, img) {
+  --land: max(100%, var(--zone) * 5.6);
+  --left: max(100% - var(--land), min(0px, 50% - var(--land) * 0.645));
+}
+
+.scene picture {
+  display: contents;
+}
+
+.scene .scene__land {
+  position: absolute;
+  bottom: var(--shore);
+  left: calc(var(--left) + var(--land) * 0.32);
+  width: calc(var(--land) * 0.65);
+  height: auto;
+  max-width: none;
+  translate: 0 37.4%;
+}
+
+@media (min-width: 700px) {
+  .scene .scene__land {
+    left: var(--left);
+    width: var(--land);
+  }
 }
 
 .scene__cloud {
   position: absolute;
-  top: 26%;
+  bottom: calc(var(--shore) + var(--zone) * 0.5);
   left: 0;
-  width: 92px;
-  height: 20px;
-  border-radius: 20px;
-  background: #ffffff;
-  opacity: 0.85;
-}
-
-.scene__cloud::before {
-  content: "";
-  position: absolute;
-  left: 22px;
-  bottom: 0;
-  width: 42px;
-  height: 36px;
-  border-radius: 21px 21px 0 0;
-  background: inherit;
+  width: calc(var(--zone) * 0.6);
+  aspect-ratio: 440 / 115;
+  background: url("../images/nuage-1.webp") center / contain no-repeat;
 }
 
 .scene__cloud--one {
-  translate: 62vw 0;
+  translate: 58vw 0;
 }
 
 .scene__cloud--two {
-  top: 36%;
-  translate: 4vw 0;
-  scale: 0.6;
-  opacity: 0.6;
+  bottom: calc(var(--shore) + var(--zone) * 0.72);
+  width: calc(var(--zone) * 0.4);
+  aspect-ratio: 300 / 115;
+  background-image: url("../images/nuage-2.webp");
+  translate: 3vw 0;
+}
+
+.scene__cloud--three {
+  bottom: calc(var(--shore) + var(--zone) * 0.3);
+  width: calc(var(--zone) * 0.28);
+  aspect-ratio: 220 / 81;
+  background-image: url("../images/nuage-3.webp");
+  translate: 34vw 0;
+}
+
+.sky--aube .scene__cloud,
+.sky--soir .scene__cloud {
+  filter: sepia(0.7) saturate(1.5) hue-rotate(-28deg) brightness(0.96);
+  opacity: 0.85;
 }
 
 .sky--nuit .scene__cloud {
-  opacity: 0.08;
-}
-
-.sky--soir .scene__cloud,
-.sky--aube .scene__cloud {
-  background: #ffe3cf;
-  opacity: 0.55;
-}
-
-.horizon {
-  position: absolute;
-  bottom: -12%;
-  left: 50%;
-  width: max(118%, 720px);
-  max-width: none;
-  height: 100%;
-  translate: -57% 0;
-}
-
-.horizon__far {
-  fill: var(--far);
-}
-
-.horizon__mid {
-  fill: var(--mid);
-}
-
-.horizon__near {
-  fill: var(--near);
-}
-
-.horizon__strata {
-  fill: none;
-  stroke: var(--strata);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.scene__lake {
-  position: absolute;
-  inset: auto 0 0;
-  height: 20%;
-  background: var(--lake);
+  display: none;
 }
 
 .scene__jet {
   position: absolute;
-  bottom: 30%;
-  left: 12%;
-  width: auto;
-  height: clamp(74px, 9vw, 130px);
-  overflow: visible;
-}
-
-.scene__jet-spray {
-  transform-origin: 14px 118px;
-}
-
-.scene__jet-core {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 3;
-  stroke-linecap: round;
+  bottom: calc(var(--shore) - 10px);
+  left: 7%;
+  width: calc(var(--zone) * 0.55);
+  height: calc(var(--zone) * 0.76);
 }
 
 .scene__weather {
@@ -207,17 +180,25 @@
   height: 100%;
 }
 
+/* Sur téléphone, le sommet du Salève reste dégagé. */
+@media (max-width: 699px) {
+  .scene__cloud--two {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .scene__cloud--one {
+  .scene__cloud {
     animation: drift 90s linear infinite alternate;
   }
 
   .scene__cloud--two {
-    animation: drift 70s linear infinite alternate-reverse;
+    animation-duration: 70s;
+    animation-direction: alternate-reverse;
   }
 
-  .scene__jet-spray {
-    animation: jet 2.6s ease-in-out infinite alternate;
+  .scene__cloud--three {
+    animation-duration: 120s;
   }
 }
 
@@ -231,18 +212,10 @@
   }
 }
 
-@keyframes jet {
-  from {
-    transform: skewX(-1.5deg) scaleY(0.97);
-  }
-
-  to {
-    transform: skewX(2.5deg) scaleY(1.02);
-  }
-}
-
 /* L'accueil : le ciel et la réponse, la course, les deux temps. */
 .home {
+  --race: clamp(88px, 26.5vw, 100px);
+  --shore: calc(var(--race) * 0.94);
   display: grid;
   background: var(--navy);
   color: #ffffff;
@@ -252,7 +225,10 @@
   display: contents;
 }
 
-.home > .scene,
+.home > .scene {
+  grid-area: 1 / 1 / 3 / 1;
+}
+
 .home__answer {
   grid-area: 1 / 1;
 }
@@ -263,7 +239,7 @@
   display: grid;
   align-content: start;
   justify-items: start;
-  padding-top: calc(76px + env(safe-area-inset-top));
+  padding-top: calc(72px + env(safe-area-inset-top));
   padding-bottom: calc(var(--zone) * 0.94);
 }
 
@@ -293,47 +269,56 @@
   font-size: 16px;
 }
 
-/* La course. --p va de 0 (France) à 1 (Genève). */
+/* La course. --p va de 0 (France) à 1 (Genève). Le train passe sur l'auvent de la douane, la voiture dessous. */
 .race {
   position: relative;
   z-index: 1;
-  display: grid;
-  background: var(--navy);
+  grid-area: 2 / 1;
+  height: var(--race);
   cursor: pointer;
 }
 
+/* Le viaduc. */
+.race::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(var(--race) * 0.374);
+  height: calc(var(--race) * 0.052);
+  border-top: 2px solid #7f90cf;
+  background: #2b3a7c;
+}
+
+/* La route. */
+.race::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 9px;
+  background: repeating-linear-gradient(90deg, #8b99d4 0 16px, transparent 16px 34px) 0 4px / 100% 1.5px no-repeat, #1f2b62;
+}
+
 .race__track {
-  position: relative;
-  z-index: 1;
-  height: 42px;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   container-type: inline-size;
-}
-
-.race__track--rail {
-  border-bottom: 3px solid #5d6ca8;
-  background: repeating-linear-gradient(90deg, #33417d 0 5px, transparent 5px 15px) 0 100% / 100% 6px no-repeat;
-}
-
-.race__track--road {
-  height: 46px;
-  background: repeating-linear-gradient(90deg, #6f7dba 0 16px, transparent 16px 34px) 0 100% / 100% 2px no-repeat;
 }
 
 .race__runner {
   position: absolute;
-  bottom: 0;
+  bottom: 4px;
   left: 0;
   width: var(--w);
-  transform: translateX(calc(12px + var(--p) * (100cqw - var(--w) - 24px)));
+  transform: translateX(calc(8px + var(--p) * (100cqw - var(--w) - 16px)));
 }
 
 .race__runner--train {
-  --w: clamp(128px, 20vw, 210px);
+  --w: calc(var(--race) * 1.4);
+  bottom: calc(var(--race) * 0.422);
 }
 
 .race__runner--car {
-  --w: clamp(50px, 6vw, 72px);
-  bottom: 3px;
+  --w: calc(var(--race) * 0.54);
 }
 
 .race__runner--off {
@@ -344,14 +329,31 @@
   transform: scaleX(-1);
 }
 
-.race__runner.is-running .wheel {
-  animation: wheel 0.3s linear infinite;
+.art--car {
+  display: block;
+  position: relative;
+  aspect-ratio: 300 / 140;
+  background: url("../images/voiture.webp") center / 100% 100%;
 }
 
+/* Les roues tournent : un rond de l'image, posé sur l'image. */
 .wheel {
-  transform-box: fill-box;
-  transform-origin: center;
-  stroke-dasharray: 5 2;
+  position: absolute;
+  top: 60.8%;
+  left: 5.4%;
+  width: 17%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url("../images/voiture.webp") 6.5% 97.4% / 588% auto;
+}
+
+.wheel--front {
+  left: 73.6%;
+  background-position-x: 88.7%;
+}
+
+.race__runner.is-running .wheel {
+  animation: wheel 0.35s linear infinite;
 }
 
 @keyframes wheel {
@@ -364,37 +366,28 @@
   position: absolute;
   bottom: 0;
   left: 50%;
-  width: clamp(220px, 32vw, 380px);
-  overflow: visible;
+  z-index: 1;
+  width: auto;
+  height: var(--race);
+  max-width: none;
   translate: -50% 0;
 }
 
-.race__arch path {
-  fill: none;
-  stroke: #e9eefc;
-  stroke-width: 1.4;
-}
-
-.race__arch .race__arch-front {
-  stroke: var(--yellow);
-  stroke-width: 10;
-}
-
-.race__arch .race__arch-back {
-  stroke: #c98f00;
-  stroke-width: 5;
+.race__arch--front {
+  z-index: 3;
 }
 
 .race__wait {
   position: absolute;
-  bottom: calc(100% + 2px);
+  bottom: calc(100% + 5px);
   left: 50%;
-  z-index: 2;
+  z-index: 4;
   translate: -50% 0;
 }
 
 .home__score {
-  padding-block: 8px 24px;
+  grid-area: 3 / 1;
+  padding-block: 4px 24px;
   background: var(--navy);
 }
 
@@ -468,7 +461,7 @@
 }
 
 .home .compare {
-  margin-top: 12px;
+  margin-top: 6px;
 }
 
 .home .mode__detail {
@@ -484,24 +477,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .race__arch-front,
-  .race__arch-back {
-    stroke-dasharray: 320;
-    animation: arch 0.9s var(--out) backwards;
-  }
-
   .home .mode {
     animation: rise 0.6s var(--out) backwards;
   }
 
   .home .mode--car {
     animation-delay: 80ms;
-  }
-}
-
-@keyframes arch {
-  from {
-    stroke-dashoffset: 320;
   }
 }
 
@@ -513,20 +494,12 @@
 }
 
 @media (min-width: 900px) {
+  .home {
+    --race: 150px;
+  }
+
   .home__answer {
     padding-top: 104px;
-  }
-
-  .race__track {
-    height: 56px;
-  }
-
-  .race__track--road {
-    height: 60px;
-  }
-
-  .race__wait {
-    bottom: calc(100% + 24px);
   }
 
   .home__score {

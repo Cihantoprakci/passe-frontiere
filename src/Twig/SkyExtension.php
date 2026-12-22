@@ -17,7 +17,7 @@ class SkyExtension
     private const GOLDEN_SECONDS = 40 * 60;
 
     /**
-     * @return array{moment: string, x: int, y: int} le moment, et la place du soleil en % du décor
+     * @return array{moment: string, x: int} le moment, et la place du soleil en % de la largeur
      */
     #[AsTwigFunction('sky')]
     public function getSky(?\DateTimeImmutable $now = null): array
@@ -37,13 +37,12 @@ class SkyExtension
 
         // La nuit, c'est la lune : elle reste en haut à droite.
         if ($moment === 'nuit') {
-            return ['moment' => $moment, 'x' => 82, 'y' => 16];
+            return ['moment' => $moment, 'x' => 82];
         }
 
         return [
             'moment' => $moment,
             'x' => (int) round(14 + 72 * $progress),
-            'y' => (int) round(90 - 74 * sin(M_PI * $progress)),
         ];
     }
 }
