@@ -5,6 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <title>{% block title %}Passe-Frontière{% endblock %}</title>
         <meta name="description" content="{% block description %}Train ou voiture pour aller à Genève ? Le retard aux douanes du Genevois et les prochains Léman Express, en un coup d'œil.{% endblock %}">
+        {% block indexing %}
+            {# Une seule adresse par page pour Google, sans le sens, le jour ou la gare. #}
+            {% if app.current_route %}<link rel="canonical" href="{{ url(app.current_route, app.current_route_parameters) }}">{% endif %}
+        {% endblock %}
         <meta name="color-scheme" content="light dark">
         <meta name="theme-color" content="#1b3fae">
         <meta property="og:type" content="website">

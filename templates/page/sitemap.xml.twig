@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for route in ['dashboard', 'border_index', 'train_index', 'trip_index', 'method'] %}
+    <url><loc>{{ url(route) }}</loc></url>
+{% endfor %}
+{% for border in borders %}
+    <url><loc>{{ url('border_show', {slug: border.slug}) }}</loc></url>
+{% endfor %}
+</urlset>

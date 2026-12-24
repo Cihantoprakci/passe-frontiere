@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Douane de {{ border.name }} | Passe-Frontière{% endblock %}
+{% block title %}Douane de {{ border.name }} : attente en ce moment | Passe-Frontière{% endblock %}
+{% block description %}Combien d'attente à la douane de {{ border.name }}, entre {{ border.frenchSide }} et {{ border.swissSide }} ? Le retard estimé, vers Genève et vers la France, et les heures à éviter chaque jour.{% endblock %}
 
 {% block hero %}
     {% set fresh = reading and reading.fresh %}

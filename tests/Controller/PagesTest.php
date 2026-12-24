@@ -50,6 +50,62 @@ class PagesTest extends AppTestCase
         ];
     }
 
+    public function testSitemapListsOpenPagesAndActiveBorders(): void
+    {
+        $this->createBorder('Perly', 'perly')->setActive(false);
+        $this->entityManager->flush();
+
+        $this->client->request('GET', '/sitemap.xml');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertResponseHeaderSame('Content-Type', 'text/xml; charset=UTF-8');
+        $sitemap = simplexml_load_string($this->client->getResponse()->getContent());
+        $urls = [];
+        foreach ($sitemap->url as $url) {
+            $urls[] = (string) $url->loc;
+        }
+
+        $this->assertSame([
+            'http://localhost/',
+            'http://localhost/douanes',
+            'http://localhost/trains',
+            'http://localhost/trajet',
+            'http://localhost/methode',
+            'http://localhost/douanes/moillesulaz',
+        ], $urls);
+
+        // Chaque adresse donnée à Google s'ouvre et se désigne elle-même comme la bonne.
+        foreach ($urls as $url) {
+            $crawler = $this->client->request('GET', $url);
+            $this->assertResponseIsSuccessful();
+            $this->assertSame($url, $crawler->filter('link[rel="canonical"]')->attr('href'));
+            $this->assertSelectorNotExists('meta[name="robots"]');
+        }
+    }
+
+    public function testCanonicalIgnoresTheChoicesInTheAddress(): void
+    {
+        $crawler = $this->client->request('GET', '/douanes/moillesulaz?sens=france&jour=2');
+
+        $this->assertSame('http://localhost/douanes/moillesulaz', $crawler->filter('link[rel="canonical"]')->attr('href'));
+        $this->assertStringContainsString('Douane de Moillesulaz : attente', $crawler->filter('title')->text());
+        $this->assertStringContainsString('Moillesulaz', $crawler->filter('meta[name="description"]')->attr('content'));
+    }
+
+    #[DataProvider('getPrivatePages')]
+    public function testPrivatePagesStayOutOfGoogle(string $url): void
+    {
+        $this->client->request('GET', $url);
+
+        $this->assertSelectorExists('meta[name="robots"][content="noindex"]');
+        $this->assertSelectorNotExists('link[rel="canonical"]');
+    }
+
+    public static function getPrivatePages(): array
+    {
+        return [['/connexion'], ['/inscription'], ['/mot-de-passe/oublie'], ['/mon-trajet']];
+    }
+
     public function testUnknownBorderIsNotFound(): void
     {
         $this->client->request('GET', '/douanes/inconnue');

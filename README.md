@@ -33,6 +33,12 @@ Pour vérifier les trajets après un changement (12 appels TomTom, rien n'est en
 php bin/console app:check-routes
 ```
 
+## Pour Google
+
+- `/sitemap.xml` liste les pages utiles et les douanes actives (`src/Controller/SitemapController.php`). `public/robots.txt` indique son adresse : à changer si le domaine change.
+- Chaque page donne son adresse de référence (`canonical`) sans le sens, le jour ou la gare.
+- Les pages de compte, de connexion et de réglages sont en `noindex` (bloc `indexing`).
+
 ## Le design
 
 - L'arche jaune vient de la douane de Bardonnex : elle est dans le logo, sur la course de l'accueil et devant chaque file.

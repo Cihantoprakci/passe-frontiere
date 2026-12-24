@@ -2,7 +2,8 @@
 
 {% set title = direction == 'france' ? 'Prochains trains depuis Genève' : 'Prochains trains vers Genève' %}
 
-{% block title %}{{ title }} | Passe-Frontière{% endblock %}
+{% block title %}{{ direction == 'france' ? 'Trains de Genève à ' ~ station : 'Trains de ' ~ station ~ ' à Genève' }} : prochains départs | Passe-Frontière{% endblock %}
+{% block description %}Les prochains Léman Express entre {{ station }} et Genève-Cornavin, à l'aller et au retour : heure, voie, retard et durée du trajet.{% endblock %}
 
 {% block hero %}
     <section class="band band--train">

@@ -1,6 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}Connexion | Passe-Frontière{% endblock %}
+{% block indexing %}<meta name="robots" content="noindex">{% endblock %}
 
 {% set link_error = error and error.messageKey starts with 'Invalid or expired' %}
 
