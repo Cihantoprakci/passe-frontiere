@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Les visites | Passe-Frontière{% endblock %}
+{% block indexing %}<meta name="robots" content="noindex">{% endblock %}
+
+{% block hero %}
+    <section class="band">
+        <div class="container">
+            <div>
+                <a class="back" href="{{ path('account') }}">{{ source('icons/chevron.svg') }} Mon compte</a>
+                <h1>Les visites</h1>
+                <dl class="totals">
+                    {% for label, count in totals %}
+                        <div>
+                            <dt>{{ label }}</dt>
+                            <dd>{{ count|number_format(0, ',', ' ') }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block body %}
+    <div class="container page">
+        <section class="chart-box">
+            <div class="section__head">
+                <h2>Les {{ chart|length }} derniers jours</h2>
+            </div>
+            {% set top = max(10, max(chart)) %}
+            <ol class="hours" aria-label="Visites par jour">
+                {% for day, count in chart %}
+                    <li class="hours__item hours__item--visits {{ loop.last ? 'hours__item--now' }}" style="--v: {{ (count / top)|round(3) }}; --i: {{ loop.index0 }}">
+                        <span class="hours__bar" aria-hidden="true"><b>{{ count ?: '' }}</b></span>
+                        <span class="hours__hour"><span aria-hidden="true">{{ day|date('j') }}</span><span class="visually-hidden">{{ day|date('d/m') }}&nbsp;: {{ count }} visite{{ count > 1 ? 's' }}</span></span>
+                    </li>
+                {% endfor %}
+            </ol>
+            <p class="small muted">Une visite, c'est quelqu'un qui arrive sur le site ou ouvre l'appli. La même personne compte à chaque fois. Les robots connus et vos propres visites ne sont pas comptés.</p>
+        </section>
+
+        <div class="grid grid--2">
+            <section class="stack">
+                <h2>D'où viennent les gens</h2>
+                <p class="small muted">Visites sur {{ days }} jours.</p>
+                {{ _self.ranking(sources, {}) }}
+            </section>
+            <section class="stack">
+                <h2>Les pages les plus vues</h2>
+                <p class="small muted">Pages ouvertes sur {{ days }} jours.</p>
+                {{ _self.ranking(pages, names) }}
+            </section>
+        </div>
+    </div>
+{% endblock %}
+
+{% macro ranking(rows, names) %}
+    {% if rows is empty %}
+        <p>Rien pour l'instant.</p>
+    {% else %}
+        <ol class="ranking">
+            {% for key, count in rows %}
+                <li style="--v: {{ (count / max(rows))|round(3) }}">
+                    <span>{{ names[key] ?? key }}</span>
+                    <strong>{{ count|number_format(0, ',', ' ') }}</strong>
+                </li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+{% endmacro %}

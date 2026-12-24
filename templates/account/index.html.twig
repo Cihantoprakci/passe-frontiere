@@ -16,6 +16,10 @@
 
 {% block body %}
     <div class="container page">
+        {% if is_granted('ROLE_ADMIN') %}
+            <p><a class="button button--secondary" href="{{ path('account_visits') }}">Voir les visites du site</a></p>
+        {% endif %}
+
         {% if not user.verified %}
             <section class="tip tip--warning">
                 {{ source('icons/bell.svg') }}

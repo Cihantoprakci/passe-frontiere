@@ -453,6 +453,18 @@
   --bar: var(--jam-strong);
 }
 
+.hours__item--visits {
+  --bar: var(--blue);
+}
+
+/* Jusqu'à 14 nombres à 3 chiffres côte à côte sur un petit téléphone. */
+.hours__item--visits .hours__bar b {
+  margin-inline: -4px;
+  font-size: clamp(10px, 3vw, 15px);
+  font-stretch: 80%;
+  font-variant-numeric: normal;
+}
+
 .hours__item--now .hours__hour {
   border-radius: 6px;
   background: var(--yellow);
@@ -576,6 +588,41 @@
   min-width: 0;
   display: grid;
   gap: 2px;
+}
+
+/* Les visites. */
+.totals {
+  display: flex;
+  gap: clamp(20px, 7vw, 56px);
+  margin-top: 20px;
+}
+
+.totals dt {
+  color: var(--on-band-muted);
+}
+
+.totals dd {
+  font-size: clamp(32px, 9vw, 44px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ranking li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px;
+  background: linear-gradient(var(--blue), var(--blue)) no-repeat left bottom / calc(var(--v) * 100%) 3px;
+}
+
+.ranking strong {
+  font-variant-numeric: tabular-nums;
 }
 
 /* La méthode. */

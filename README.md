@@ -39,6 +39,16 @@ php bin/console app:check-routes
 - Chaque page donne son adresse de référence (`canonical`) sans le sens, le jour ou la gare.
 - Les pages de compte, de connexion et de réglages sont en `noindex` (bloc `indexing`).
 
+## Compteur de visites
+
+- Sans cookie, sans adresse IP, sans service extérieur : la table `visit_count` garde seulement un total par jour, par page et par provenance (`src/EventListener/VisitListener.php`).
+- Une visite est une page ouverte en venant d'ailleurs que du site. Les robots connus et l'administrateur ne sont pas comptés.
+- Les chiffres sont sur `/mon-compte/visites`, réservée aux comptes `ROLE_ADMIN` :
+
+```bash
+php bin/console app:make-admin adresse@exemple.fr
+```
+
 ## Le design
 
 - L'arche jaune vient de la douane de Bardonnex : elle est dans le logo, sur la course de l'accueil et devant chaque file.
